@@ -2,9 +2,11 @@
 
 Rules enforced here (all failures raise, never warn):
 
-* train / validation / official-test sets are pairwise disjoint by image *and*
-  by subject (subject grouping matters for CHASEDB1, where one subject owns a
-  left and a right eye image).
+* train / validation / official-test sets are pairwise disjoint by image.
+  Train and validation are additionally disjoint by subject under *either*
+  strategy, and a development pool whose subjects own several images
+  (CHASEDB1: one subject, left and right eye) rejects ``strategy="image"``
+  outright rather than silently leaking an eye into validation.
 * the official test set of a dataset is fixed by the dataset layout and must
   appear verbatim in ``Split.test_ids``.
 * a dataset whose official test set has been looked at is permanently
@@ -144,6 +146,17 @@ def make_split(
         return Split(dataset=dataset, strategy=strategy, split_seed=split_seed,
                      val_fraction=val_fraction, train_ids=[], val_ids=[], test_ids=sorted(official))
 
+    if strategy == "image":
+        per_subject: dict[str, int] = {}
+        for sample in dev:
+            per_subject[sample.subject] = per_subject.get(sample.subject, 0) + 1
+        shared = sorted(k for k, n in per_subject.items() if n > 1)
+        if shared:
+            raise SplitError(
+                f"{dataset}: strategy='image' would split subject(s) {shared} across "
+                "train/validation; use strategy='subject'"
+            )
+
     groups = _units(dev, strategy)
     keys = sorted(groups)
     if len(keys) < 2:
@@ -175,13 +188,13 @@ def validate_split(split: Split, samples: list[Sample]) -> None:
     covered = train | val | test
     if covered != set(by_id):
         raise SplitError(f"split does not cover every sample: missing {sorted(set(by_id) - covered)}")
+    subj = {
+        name: {by_id[i].subject for i in part}
+        for name, part in (("train", train), ("val", val), ("test", test))
+    }
+    if subj["train"] & subj["val"]:
+        raise SplitError("subject leakage between train and validation")
     if split.strategy == "subject":
-        subj = {
-            name: {by_id[i].subject for i in part}
-            for name, part in (("train", train), ("val", val), ("test", test))
-        }
-        if subj["train"] & subj["val"]:
-            raise SplitError("subject leakage between train and validation")
         if subj["train"] & subj["test"] or subj["val"] & subj["test"]:
             raise SplitError("subject leakage into the official test set")
     if train and val and split.val_fraction > 0:

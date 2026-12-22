@@ -10,6 +10,19 @@ def _fake_samples(n=10):
     return [Sample(id=f"img{i:02d}", subject=f"sub{i // 2:02d}", image="a", mask="b") for i in range(n)]
 
 
+def _fake_images(n=6):
+    """One image per subject, so strategy='image' is legal."""
+    return [Sample(id=f"img{i:02d}", subject=f"img{i:02d}", image="a", mask="b") for i in range(n)]
+
+
+def _chase_samples():
+    """CHASEDB1-like: subjects 01-10 own a left and a right eye; 11-14 are official test."""
+    samples = [Sample(id=f"Image_{i:02d}{eye}", subject=f"{i:02d}", image="a", mask="b", fov="c")
+               for i in range(1, 15) for eye in ("L", "R")]
+    official = [s.id for s in samples if s.subject in ("11", "12", "13", "14")]
+    return samples, official
+
+
 def test_make_split_is_deterministic_and_disjoint():
     samples = _fake_samples(10)
     official = ["img90", "img91"]
@@ -53,8 +66,50 @@ def test_subject_strategy_keeps_eyes_together():
         validate_split(leaky, samples)
 
 
-def test_validate_split_detects_overlap_and_missing_ids():
+def test_image_strategy_rejected_when_subjects_own_several_images():
+    """CHASEDB1 must not be splittable by image: 58/59 seeds used to leak an eye."""
+    samples, official = _chase_samples()
+    for seed in range(1, 60):
+        with pytest.raises(SplitError, match="strategy='image'"):
+            make_split("CHASEDB1", samples, official, strategy="image",
+                       val_fraction=0.2, split_seed=seed)
+
+
+def test_subject_strategy_keeps_chase_eyes_together_for_every_seed():
+    samples, official = _chase_samples()
+    by_id = {s.id: s for s in samples}
+    for seed in range(1, 60):
+        split = make_split("CHASEDB1", samples, official, strategy="subject",
+                           val_fraction=0.2, split_seed=seed)
+        validate_split(split, samples)
+        train_subj = {by_id[i].subject for i in split.train_ids}
+        val_subj = {by_id[i].subject for i in split.val_ids}
+        assert not train_subj & val_subj
+        assert set(split.test_ids) == set(official)
+
+
+def test_validate_split_catches_subject_leakage_under_image_strategy():
+    """A hand-built leaky split must be refused even when it claims strategy='image'."""
     samples = _fake_samples(6)
+    leaky = Split.from_dict({
+        "dataset": "CHASEDB1", "strategy": "image", "split_seed": 1, "val_fraction": 0.34,
+        "train_ids": ["img00", "img02", "img04"],
+        "val_ids": ["img01", "img03"],
+        "test_ids": ["img05"],
+    })
+    with pytest.raises(SplitError, match="subject leakage between train and validation"):
+        validate_split(leaky, samples)
+
+
+def test_image_strategy_allowed_when_each_subject_owns_one_image():
+    samples = _fake_images(8)
+    split = make_split("DRIVE", samples, [], strategy="image", val_fraction=0.25, split_seed=3)
+    validate_split(split, samples)
+    assert len(split.val_ids) == 2
+
+
+def test_validate_split_detects_overlap_and_missing_ids():
+    samples = _fake_images(6)
     split = make_split("DRIVE", samples, [], strategy="image", val_fraction=0.34, split_seed=1)
     validate_split(split, samples)
     leaky = Split.from_dict({**split.to_dict(), "val_ids": split.val_ids + [split.train_ids[0]]})
@@ -114,7 +169,7 @@ def test_ledger_records_and_blind_detection(tmp_path):
 
 
 def test_split_from_dict_roundtrip():
-    samples = _fake_samples(5)
+    samples = _fake_images(5)
     split = make_split("DRIVE", samples, [], strategy="image", val_fraction=0.4, split_seed=2)
     again = Split.from_dict(split.to_dict())
     assert again.to_dict() == split.to_dict()

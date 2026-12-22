@@ -107,7 +107,7 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
 | 字段 | 含义 |
 |---|---|
 | `name`, `seed`, `dataset`, `data_root`, `output_dir`, `protocol_dir` | 实验标识与路径；`data_root` 为 null 时取 `$UDGW_DATA_ROOT` |
-| `split.strategy` | `image` 或 `subject`（CHASEDB1 必须用 `subject`，同一受试者左右眼不跨划分） |
+| `split.strategy` | `image` 或 `subject`。开发池中任一受试者拥有多张图时（CHASEDB1 左右眼），`image` 会被直接拒绝，必须用 `subject` |
 | `split.val_fraction`, `split.split_seed` | 验证比例与划分种子 |
 | `model.name`, `model.params` | 模型名（注册表）与构造参数；未知名或未知参数报错 |
 | `loss.name`, `loss.dice_weight` | `bce` / `dice` / `bce_dice` |
@@ -137,7 +137,8 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
 
 ## 8. 评测协议与审计
 
-- **划分校验**（`validate_split`）：三划分互不相交、覆盖全部样本、`strategy=subject` 时受试者不跨划分、官方测试集 id 必须原样出现在 `test_ids`。任一违反即抛 `SplitError`。
+- **划分校验**（`validate_split`）：三划分互不相交、覆盖全部样本、**train/val 受试者不跨划分（两种 strategy 下都检查）**、`strategy=subject` 时受试者也不得跨入官方测试集、官方测试集 id 必须原样出现在 `test_ids`。任一违反即抛 `SplitError`。
+- **划分生成**（`make_split`）：开发池中任一受试者拥有多张图时，`strategy=image` 直接抛 `SplitError`，而不是静默把同一受试者的另一只眼放进验证集。
 - **角色 registry**（`protocol/registry.json`，首次运行自动写入默认值）：
   - `DRIVE` / `CHASEDB1` / `STARE` 为 `exploratory`——官方测试集在方案冻结前已被查看，之后所有结果只能作为探索性证据；
   - `HRF` 为 `blind`——从未评测，只能使用一次（且不能用于验证/选点）；
@@ -171,7 +172,7 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 54 个测试，CPU 上 < 10 s
+pytest -q            # 59 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 
