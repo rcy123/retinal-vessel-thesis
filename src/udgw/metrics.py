@@ -184,10 +184,25 @@ def vessel_caliber(gt_mask, fov=None) -> np.ndarray:
 
 
 def vessel_scale_metrics(prob, gt, fov=None, threshold: float = 0.5, *,
-                         thin_max: float = 3.0, mid_max: float = 6.0, region_dilate: int = 2) -> dict:
-    """Recall / Dice per caliber layer (thin <=3 px, mid 3-6 px, thick >6 px)."""
+                         thin_max: float = 3.0, mid_max: float = 6.0, region_dilate: int = 2,
+                         pixel_size_um: float | None = None) -> dict:
+    """Recall / Dice per caliber layer.
+
+    ``thin_max`` / ``mid_max`` are in pixels by default.  Passing
+    ``pixel_size_um`` reinterprets them as micrometres and rescales the
+    estimated caliber accordingly, which is the only way layer thresholds are
+    comparable across datasets acquired at different resolutions.  The spacing
+    must come from the dataset's own documentation; none is assumed here.
+
+    ``region_dilate`` is always in pixels: it is a tolerance on the image grid,
+    not a physical length.
+    """
     _, g, f, p = _prep(prob, gt, fov, threshold)
     caliber = vessel_caliber(g, f)
+    if pixel_size_um is not None:
+        if pixel_size_um <= 0:
+            raise ValueError("pixel_size_um must be positive")
+        caliber = caliber * np.float32(pixel_size_um)
     layers = {
         "thin": g & (caliber > 0) & (caliber <= thin_max),
         "mid": g & (caliber > thin_max) & (caliber <= mid_max),
@@ -209,15 +224,24 @@ def vessel_scale_metrics(prob, gt, fov=None, threshold: float = 0.5, *,
     return out
 
 
-def evaluate_image(prob, gt, fov=None, threshold: float = 0.5) -> dict:
-    """All per-image metrics keyed exactly as in ``METRIC_KEYS``."""
+def evaluate_image(prob, gt, fov=None, threshold: float = 0.5, *,
+                   thin_max: float = 3.0, mid_max: float = 6.0, region_dilate: int = 2,
+                   pixel_size_um: float | None = None) -> dict:
+    """All per-image metrics keyed exactly as in ``METRIC_KEYS``.
+
+    The caliber keyword arguments define what "thin" means; they must be
+    recorded alongside the results, because the same column name denotes a
+    different vessel population under different settings.
+    """
     result = {}
     result.update(pixel_metrics(prob, gt, fov, threshold))
     result.update(auc_metrics(prob, gt, fov))
     result["cl_dice"] = cl_dice(prob, gt, fov, threshold)
     result.update(connected_components_error(prob, gt, fov, threshold))
     result["hd95"] = surface_hd95(prob, gt, fov, threshold)
-    result.update(vessel_scale_metrics(prob, gt, fov, threshold))
+    result.update(vessel_scale_metrics(prob, gt, fov, threshold, thin_max=thin_max,
+                                       mid_max=mid_max, region_dilate=region_dilate,
+                                       pixel_size_um=pixel_size_um))
     return {k: result[k] for k in METRIC_KEYS}
 
 

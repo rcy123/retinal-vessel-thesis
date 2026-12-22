@@ -94,6 +94,33 @@ class PreprocessConfig:
 
 
 @dataclass
+class CaliberConfig:
+    """Definition of the vessel-caliber layers used by the stratified metrics.
+
+    ``pixel_size_um`` is the acquisition spacing of the dataset, to be taken
+    from its own documentation.  Leave it null to keep thresholds in pixels
+    (comparable only within one dataset); set it to interpret ``thin_max`` /
+    ``mid_max`` as micrometres, which is what makes layers comparable across
+    datasets acquired at different resolutions.  No spacing is assumed.
+    """
+
+    pixel_size_um: float | None = None
+    thin_max: float = 3.0
+    mid_max: float = 6.0
+    region_dilate: int = 2  # always pixels: a tolerance on the image grid
+
+    def metric_kwargs(self) -> dict:
+        return {"thin_max": self.thin_max, "mid_max": self.mid_max,
+                "region_dilate": self.region_dilate, "pixel_size_um": self.pixel_size_um}
+
+    def describe(self) -> dict:
+        """Self-describing record of what the layer columns mean."""
+        return {"unit": "um" if self.pixel_size_um is not None else "px",
+                "pixel_size_um": self.pixel_size_um, "thin_max": self.thin_max,
+                "mid_max": self.mid_max, "region_dilate_px": self.region_dilate}
+
+
+@dataclass
 class InferConfig:
     patch_size: int = 128
     stride: int = 64
@@ -117,6 +144,7 @@ class RunConfig:
     protocol_dir: str | None = None  # defaults to $UDGW_PROTOCOL_DIR or <output_dir>/protocol
     split: SplitConfig = field(default_factory=SplitConfig)
     preprocess: PreprocessConfig = field(default_factory=PreprocessConfig)
+    caliber: CaliberConfig = field(default_factory=CaliberConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     loss: LossConfig = field(default_factory=LossConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
@@ -154,6 +182,8 @@ class RunConfig:
             del out["split"]["n_folds"], out["split"]["fold"]
         if out["preprocess"] == dataclasses.asdict(PreprocessConfig()):
             del out["preprocess"]
+        if out["caliber"] == dataclasses.asdict(CaliberConfig()):
+            del out["caliber"]
         return out
 
     def save(self, path: str | os.PathLike) -> None:
@@ -185,6 +215,13 @@ class RunConfig:
             raise ConfigError("preprocess.clahe_tile must be >= 1")
         if p.gamma <= 0:
             raise ConfigError("preprocess.gamma must be positive")
+        c = self.caliber
+        if c.pixel_size_um is not None and c.pixel_size_um <= 0:
+            raise ConfigError("caliber.pixel_size_um must be positive when set")
+        if not 0 < c.thin_max < c.mid_max:
+            raise ConfigError("caliber requires 0 < thin_max < mid_max")
+        if c.region_dilate < 0:
+            raise ConfigError("caliber.region_dilate must be >= 0")
         t = self.train
         if t.epochs < 1 or t.patches_per_epoch < 1 or t.batch_size < 1 or t.grad_accum < 1:
             raise ConfigError("train.epochs/patches_per_epoch/batch_size/grad_accum must be positive")

@@ -128,3 +128,48 @@ def test_evaluate_image_has_exact_metric_keys_and_summarize_skips_nan():
     assert summary["f1"]["mean"] == pytest.approx(0.75)
     assert summary["f1"]["sd"] == pytest.approx(np.std([1.0, 0.5], ddof=1))
     assert summary["hd95"]["n"] == 1 and summary["hd95"]["mean"] == pytest.approx(4.0)
+
+
+def _three_bars():
+    """Bars of width 3 / 5 / 9 px, far enough apart not to interact."""
+    gt = np.zeros((64, 64), bool)
+    gt[8:11, 4:60] = True     # 3 px
+    gt[24:29, 4:60] = True    # 5 px
+    gt[44:53, 4:60] = True    # 9 px
+    return gt
+
+
+def test_caliber_layers_in_pixels_and_micrometres():
+    gt = _three_bars()
+    total = int(gt.sum())
+
+    px = vessel_scale_metrics(gt, gt, None, 0.5)
+    assert px["thin_n"] + px["mid_n"] + px["thick_n"] == total
+    assert px["thin_n"] > 0 and px["mid_n"] > 0
+    assert px["thick_n"] == 9 * 56  # the 9 px bar is thick throughout
+
+    # equivalent physical thresholds at 2 um/px must reproduce the pixel partition exactly
+    um = vessel_scale_metrics(gt, gt, None, 0.5, pixel_size_um=2.0, thin_max=6.0, mid_max=12.0)
+    assert (um["thin_n"], um["mid_n"], um["thick_n"]) == (px["thin_n"], px["mid_n"], px["thick_n"])
+
+    # unit spacing is a no-op
+    unit = vessel_scale_metrics(gt, gt, None, 0.5, pixel_size_um=1.0)
+    assert (unit["thin_n"], unit["mid_n"], unit["thick_n"]) == (px["thin_n"], px["mid_n"], px["thick_n"])
+
+    # keeping the numbers but reinterpreting them as um moves mass to coarser layers.
+    # measured caliber histogram (px): 1->6, 3->174, 5->268, 7->77, 9->427
+    shifted = vessel_scale_metrics(gt, gt, None, 0.5, pixel_size_um=2.0, thin_max=3.0, mid_max=6.0)
+    assert shifted["thin_n"] + shifted["mid_n"] + shifted["thick_n"] == total
+    assert (shifted["thin_n"], shifted["mid_n"], shifted["thick_n"]) == (6, 174, 772)
+    assert shifted["thin_n"] < px["thin_n"] and shifted["thick_n"] > px["thick_n"]
+
+
+def test_caliber_spacing_must_be_positive_and_reaches_evaluate_image():
+    gt = _three_bars()
+    with pytest.raises(ValueError, match="pixel_size_um must be positive"):
+        vessel_scale_metrics(gt, gt, None, 0.5, pixel_size_um=0.0)
+    px = evaluate_image(gt, gt, None, 0.5)
+    row = evaluate_image(gt, gt, None, 0.5, pixel_size_um=2.0, thin_max=3.0, mid_max=6.0)
+    assert list(row.keys()) == METRIC_KEYS
+    assert row["thin_n"] < px["thin_n"]
+    assert row["thick_n"] > px["thick_n"]

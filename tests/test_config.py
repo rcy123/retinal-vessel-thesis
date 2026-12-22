@@ -132,3 +132,29 @@ def test_legacy_config_without_fold_or_preprocess_blocks_keeps_its_hash():
     # a real change to either must change it
     for override in ({"split": {"n_folds": 5, "fold": 0}}, {"preprocess": {"mode": "green"}}):
         assert RunConfig.from_dict({**legacy, **override}).config_hash() != cfg.config_hash()
+
+
+def test_caliber_validation_and_description():
+    RunConfig.from_dict({"caliber": {"pixel_size_um": 6.7, "thin_max": 20.0,
+                                     "mid_max": 40.0, "region_dilate": 2}}).validate()
+    for bad in ({"pixel_size_um": 0.0}, {"pixel_size_um": -1.0}, {"thin_max": 0.0},
+                {"thin_max": 6.0, "mid_max": 3.0}, {"region_dilate": -1}):
+        with pytest.raises(ConfigError, match="caliber"):
+            RunConfig.from_dict({"caliber": bad}).validate()
+
+    default = RunConfig().caliber
+    assert default.describe() == {"unit": "px", "pixel_size_um": None, "thin_max": 3.0,
+                                  "mid_max": 6.0, "region_dilate_px": 2}
+    physical = RunConfig.from_dict({"caliber": {"pixel_size_um": 6.7, "thin_max": 20.0,
+                                                "mid_max": 40.0}}).caliber
+    assert physical.describe()["unit"] == "um"
+    assert physical.metric_kwargs()["pixel_size_um"] == 6.7
+
+
+def test_caliber_defaults_do_not_change_config_hash():
+    cfg = RunConfig()
+    assert "caliber" not in cfg.to_dict()
+    changed = RunConfig.from_dict({"caliber": {"pixel_size_um": 6.7}})
+    assert changed.to_dict()["caliber"]["pixel_size_um"] == 6.7
+    assert changed.config_hash() != cfg.config_hash()
+    assert RunConfig.from_dict(changed.to_dict()).config_hash() == changed.config_hash()

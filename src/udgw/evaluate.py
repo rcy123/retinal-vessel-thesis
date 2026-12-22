@@ -81,7 +81,7 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
             device=dev, batch_size=cfg.infer.batch_size, amp=cfg.infer.amp,
         )
         row = {"image_id": sid, "role": effective_role}
-        row.update(evaluate_image(prob, mask, fov, cfg.select.threshold))
+        row.update(evaluate_image(prob, mask, fov, cfg.select.threshold, **cfg.caliber.metric_kwargs()))
         rows.append(row)
 
     summary = summarize(rows)
@@ -103,6 +103,7 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         "role": effective_role,
         "n_images": len(ids),
         "threshold": cfg.select.threshold,
+        "caliber": cfg.caliber.describe(),
         "config_hash": cfg.config_hash(),
         "split_hash": split_obj.hash(),
         "metrics": summary,
@@ -115,6 +116,7 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         "kind": "evaluation", "dataset": cfg.dataset, "split": split, "role": effective_role,
         "run": run_dir.name, "checkpoint": ckpt_path.name, "checkpoint_sha256": ckpt_sha,
         "config_hash": cfg.config_hash(), "split_hash": split_obj.hash(), "n_images": len(ids),
+        "caliber": cfg.caliber.describe(),
         "per_image_csv": str(csv_path), "summary_json": str(summary_path),
     }
     if effective_role == "blind" and force_blind and ledger.has_blind(cfg.dataset):

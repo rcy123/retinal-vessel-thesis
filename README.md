@@ -144,6 +144,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 | `split.val_fraction`, `split.split_seed` | 验证比例与划分种子 |
 | `split.n_folds`, `split.fold` | `n_folds>1` 启用交叉验证：开发池按 `split_seed` 轮转发牌成 `n_folds` 折，`fold` 指定本次留出哪一折；此时 `val_fraction` 不生效，run 目录自动变为 `<output_dir>/<name>/fold_<k>` |
 | `preprocess.*` | `mode`（`rgb` / `green` / `gray`）、`clahe_clip`、`clahe_tile`、`gamma`。只在训练集 FOV 上拟合 mean/std/z-clip；拟合结果写入 `preprocess.json` 与 checkpoint。`mode=green/gray` 时 `model.params.in_channels` 必须为 1 |
+| `caliber.*` | 管径分层定义：`pixel_size_um`（null=阈值按像素；设值=阈值按微米）、`thin_max`、`mid_max`、`region_dilate`（始终为像素）。**框架不内置任何数据集的像素间距**，须取自该数据集自己的文献；口径会写入 `summary_*.json` 与 ledger 的 `caliber` 字段 |
 | `model.name`, `model.params` | 模型名（注册表）与构造参数；未知名或未知参数报错 |
 | `loss.name`, `loss.dice_weight` | `bce` / `dice` / `bce_dice` |
 | `optim.*` | `adam` / `adamw` / `sgd`，`lr`、`weight_decay`、`grad_clip` |
@@ -165,7 +166,8 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 - `cl_dice`：2D 二值骨架 clDice（Shit et al., 2021），FOV 内计算；双空为 1，单空为 0。
 - `cc_error`：前景 4 连通分量数之差的绝对值。
 - **`hd95` 为 surface-based**：边界像素（4 邻域腐蚀求内边界）之间的两个方向各有向距离的 95 分位，取较大者；一侧为空返回 NaN。**与旧仓 `hausdorff95`（全体前景像素 95 分位）不可互换**，旧表 HD95 不能与文献 HD95 直接比较。
-- **血管管径分层**：`caliber = 2·EDT(最近骨架点) − 1`（奇数宽度精确，偶数宽度偏小 1 px）。分层：`thin ≤ 3`、`3 < mid ≤ 6`、`thick > 6`。
+- **血管管径分层**：`caliber = 2·EDT(最近骨架点) − 1`（奇数宽度精确，偶数宽度偏小 1 px）。默认分层 `thin ≤ 3`、`3 < mid ≤ 6`、`thick > 6`，**单位为像素**。
+- **像素阈值跨数据集不可比**：DRIVE 565×584、STARE 700×605、CHASEDB1 999×960、HRF 3504×2336，同样"3 px"对应的物理宽度差数倍。设 `caliber.pixel_size_um` 后阈值按微米解释，才是跨数据集可比的口径。实测（真实 DRIVE 20 图概率）：等价物理阈值在 2/4/8 μm/px 下给出完全相同的划分；而沿用同样数字按 μm 解释（4 μm/px）时 thin 像素数 290354 → **0**、thick 70189 → **452879**，即完全不同的血管群体。文献中"thin"的定义也不统一（UN-LPCOS 用 65 μm 物理宽度，retinal_thin_vessels 用 radius ≤ 1 px），**跨论文的分层数字不可直接比较**。
 - 层内指标：`recall_k = |P ∩ G_k| / |G_k|`；`dice_k = 2|P_region ∩ G_k| / (|P_region| + |G_k|)`，其中 `P_region = P ∩ dilate(G_k, 2)`（只评价该层附近 2 px 的预测）。
 
 ---
@@ -209,7 +211,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 77 个测试，CPU 上 < 10 s
+pytest -q            # 82 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 
@@ -251,6 +253,7 @@ GitHub Actions（`.github/workflows/ci.yml`）：`lint`（ruff）+ `test`（Pyth
 - 4 图验证 / 4 图测试的划分噪声大（旧实验：DRIVE 4 图子集 macro F1 的 SD ≈ 0.78 pt）；正式结论应以 5 折 CV / 全开发集 OOF + HRF 单次盲测为主。
 - 官方三个测试集已被标记 `probed`，其数字只能作为探索性证据。
 - `metrics.py` 的 `caliber` 对偶数宽度血管偏小 1 px；薄层边界（3/4 px）的解释需在论文中写明。
+- **像素间距未内置**：`caliber.pixel_size_um` 默认 null，分层按像素。跨数据集比较分层指标前必须为每个数据集填入其文献记载的间距，否则比较的是不同血管群体（见 §7 实测）。
 
 ---
 

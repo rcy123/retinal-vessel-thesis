@@ -186,3 +186,31 @@ def test_reusing_preprocess_state_with_other_settings_is_refused(tmp_path, confi
     changed = RunConfig.from_dict(config_factory(name="pp", preprocess={"gamma": 1.2}))
     with pytest.raises(ConfigError, match="different preprocessing settings"):
         fit(changed, device="cpu")
+
+
+def test_evaluation_records_the_caliber_definition(tmp_path, config_factory):
+    """The same column name means a different vessel population under other settings."""
+    from udgw.protocol import EvaluationLedger
+
+    cfg = RunConfig.from_dict(config_factory(
+        name="cal", caliber={"pixel_size_um": 2.0, "thin_max": 6.0, "mid_max": 12.0},
+    ))
+    cfg.validate()
+    run_dir = cfg.resolve_run_dir()
+    fit(cfg, device="cpu")
+    proto = tmp_path / "protocol"
+    res = evaluate_run(run_dir, checkpoint="best", split="val", device="cpu", protocol_dir=proto)
+
+    assert res["caliber"] == {"unit": "um", "pixel_size_um": 2.0, "thin_max": 6.0,
+                              "mid_max": 12.0, "region_dilate_px": 2}
+    summary = json.loads((run_dir / "eval_val" / "summary_val.json").read_text(encoding="utf-8"))
+    assert summary["caliber"]["unit"] == "um"
+    record = EvaluationLedger(proto / "evaluation_ledger.jsonl").records()[-1]
+    assert record["caliber"]["pixel_size_um"] == 2.0
+
+    # the default definition is reported as pixels, not silently assumed physical
+    plain = RunConfig.from_dict(config_factory(name="cal_px"))
+    fit(plain, device="cpu")
+    res_px = evaluate_run(plain.resolve_run_dir(), checkpoint="best", split="val",
+                          device="cpu", protocol_dir=proto)
+    assert res_px["caliber"]["unit"] == "px" and res_px["caliber"]["pixel_size_um"] is None

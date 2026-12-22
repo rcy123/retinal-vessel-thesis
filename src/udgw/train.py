@@ -152,8 +152,12 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, *, grad
 
 
 # ------------------------------------------------------------------ validation
+def _caliber_kwargs(caliber_cfg) -> dict:
+    return {} if caliber_cfg is None else caliber_cfg.metric_kwargs()
+
+
 def validate_full(model, index, ids: list[str], state: PreprocessState, infer_cfg,
-                  threshold: float, device) -> dict:
+                  threshold: float, device, caliber_cfg=None) -> dict:
     """Full-image sliding-window validation; macro metrics over images."""
     was_training = model.training
     model.eval()
@@ -166,7 +170,7 @@ def validate_full(model, index, ids: list[str], state: PreprocessState, infer_cf
                 model, image, patch_size=infer_cfg.patch_size, stride=infer_cfg.stride,
                 device=device, batch_size=infer_cfg.batch_size, amp=infer_cfg.amp,
             )
-            row = evaluate_image(prob, mask, fov, threshold)
+            row = evaluate_image(prob, mask, fov, threshold, **_caliber_kwargs(caliber_cfg))
             row["image_id"] = sid
             rows.append(row)
     finally:
@@ -336,7 +340,8 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
         if scheduler is not None and not scheduler_per_update:
             scheduler.step()
         eval_model = ema.module if ema is not None else model
-        val = validate_full(eval_model, index, split.val_ids, state, cfg.infer, cfg.select.threshold, dev)
+        val = validate_full(eval_model, index, split.val_ids, state, cfg.infer, cfg.select.threshold, dev,
+                            caliber_cfg=cfg.caliber)
         value = float(val[select_key])
         if not math.isfinite(value):
             value = float("-inf")
