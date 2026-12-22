@@ -25,6 +25,8 @@ class SplitConfig:
     strategy: str = "subject"  # "image" | "subject"
     val_fraction: float = 0.2
     split_seed: int = 3407
+    n_folds: int = 1  # >1 enables out-of-fold cross-validation; val_fraction unused
+    fold: int = 0
 
 
 @dataclass
@@ -146,6 +148,10 @@ class RunConfig:
             raise ConfigError("split.strategy must be 'image' or 'subject'")
         if not 0.0 < s.val_fraction < 1.0:
             raise ConfigError("split.val_fraction must be in (0, 1)")
+        if s.n_folds < 1:
+            raise ConfigError("split.n_folds must be >= 1")
+        if not 0 <= s.fold < s.n_folds:
+            raise ConfigError(f"split.fold must be in [0, {s.n_folds}), got {s.fold}")
         t = self.train
         if t.epochs < 1 or t.patches_per_epoch < 1 or t.batch_size < 1 or t.grad_accum < 1:
             raise ConfigError("train.epochs/patches_per_epoch/batch_size/grad_accum must be positive")
@@ -205,7 +211,11 @@ class RunConfig:
         return Path(self.output_dir) / "protocol"
 
     def resolve_run_dir(self) -> Path:
-        return Path(self.output_dir) / self.name
+        base = Path(self.output_dir) / self.name
+        # Each fold is a distinct split, and a run directory refuses to mix splits.
+        if self.split.n_folds > 1:
+            return base / f"fold_{self.split.fold}"
+        return base
 
     def config_hash(self) -> str:
         payload = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))

@@ -116,3 +116,42 @@ def test_ema_dice_loss_and_short_schedule(tmp_path, config_factory):
     assert ck["best"]["metric"] == "macro_f1"
     # weights used for evaluation are the EMA weights
     assert all(torch.equal(ck["model_state"][k], ck["ema_state"][k]) for k in ck["model_state"])
+
+
+def test_three_fold_oof_sweep_covers_development_pool(tmp_path, config_factory):
+    """Fit every fold, evaluate its held-out images, merge into one OOF table."""
+    from udgw.cli import main
+    from udgw.stats import read_per_image
+
+    n_folds = 3
+    run_dirs, held_out = [], []
+    for k in range(n_folds):
+        cfg = RunConfig.from_dict(config_factory(
+            name="cv", split={"strategy": "image", "n_folds": n_folds, "fold": k},
+        ))
+        cfg.validate()
+        run_dir = cfg.resolve_run_dir()
+        assert run_dir == tmp_path / "runs" / "cv" / f"fold_{k}"
+        fit(cfg, device="cpu")
+        split_doc = json.loads((run_dir / "split.json").read_text(encoding="utf-8"))
+        assert split_doc["n_folds"] == n_folds and split_doc["fold"] == k
+        assert len(split_doc["val_ids"]) == 2 and len(split_doc["train_ids"]) == 4
+        held_out.extend(split_doc["val_ids"])
+        evaluate_run(run_dir, checkpoint="best", split="val", device="cpu",
+                     protocol_dir=tmp_path / "protocol")
+        run_dirs.append(run_dir)
+
+    # the synthetic DRIVE development pool is 21..26; official test 01/02 stays untouched
+    assert sorted(held_out) == [str(i) for i in range(21, 27)]
+
+    out = tmp_path / "oof.csv"
+    assert main(["oof", "--runs", *[str(r) for r in run_dirs], "--out", str(out)]) == 0
+    merged = read_per_image(out)
+    assert set(merged) == {str(i) for i in range(21, 27)}
+    assert all("f1" in row and "cl_dice" in row for row in merged.values())
+
+    # a duplicated fold and a plain holdout run must both be refused
+    assert main(["oof", "--runs", str(run_dirs[0]), str(run_dirs[0]), "--out", str(out)]) == 1
+    plain = RunConfig.from_dict(config_factory(name="plain"))
+    fit(plain, device="cpu")
+    assert main(["oof", "--runs", str(plain.resolve_run_dir()), "--out", str(out)]) == 1

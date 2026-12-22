@@ -59,3 +59,26 @@ def test_config_factory_is_valid(config_factory):
     cfg = RunConfig.from_dict(config_factory())
     cfg.validate()
     assert json.dumps(cfg.to_dict())[:1] == "{"
+
+
+def test_fold_config_validation():
+    RunConfig.from_dict({"split": {"n_folds": 5, "fold": 4}}).validate()
+    with pytest.raises(ConfigError, match="n_folds must be >= 1"):
+        RunConfig.from_dict({"split": {"n_folds": 0}}).validate()
+    with pytest.raises(ConfigError, match="fold must be in"):
+        RunConfig.from_dict({"split": {"n_folds": 5, "fold": 5}}).validate()
+    with pytest.raises(ConfigError, match="fold must be in"):
+        RunConfig.from_dict({"split": {"n_folds": 1, "fold": 1}}).validate()
+
+
+def test_fold_runs_get_separate_directories():
+    plain = RunConfig.from_dict({"name": "exp", "output_dir": "runs"})
+    assert plain.resolve_run_dir().as_posix() == "runs/exp"
+    for k in range(3):
+        cfg = RunConfig.from_dict({"name": "exp", "output_dir": "runs",
+                                   "split": {"n_folds": 3, "fold": k}})
+        assert cfg.resolve_run_dir().as_posix() == f"runs/exp/fold_{k}"
+    # a fold change is a semantic change and must alter the config hash
+    a = RunConfig.from_dict({"split": {"n_folds": 3, "fold": 0}})
+    b = RunConfig.from_dict({"split": {"n_folds": 3, "fold": 1}})
+    assert a.config_hash() != b.config_hash()

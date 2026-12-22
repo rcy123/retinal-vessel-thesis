@@ -63,9 +63,11 @@ class Split:
     train_ids: list[str]
     val_ids: list[str]
     test_ids: list[str]
+    n_folds: int = 1
+    fold: int = 0
 
     def to_dict(self) -> dict:
-        return {
+        out = {
             "dataset": self.dataset,
             "strategy": self.strategy,
             "split_seed": self.split_seed,
@@ -74,6 +76,12 @@ class Split:
             "val_ids": list(self.val_ids),
             "test_ids": list(self.test_ids),
         }
+        # Fold keys are omitted for a plain holdout so that hashes of splits
+        # written before cross-validation existed stay valid audit keys.
+        if self.n_folds > 1:
+            out["n_folds"] = self.n_folds
+            out["fold"] = self.fold
+        return out
 
     @classmethod
     def from_dict(cls, data: dict) -> "Split":
@@ -85,6 +93,8 @@ class Split:
             train_ids=list(data["train_ids"]),
             val_ids=list(data["val_ids"]),
             test_ids=list(data["test_ids"]),
+            n_folds=int(data.get("n_folds", 1)),
+            fold=int(data.get("fold", 0)),
         )
 
     def hash(self) -> str:
@@ -124,15 +134,26 @@ def make_split(
     strategy: str = "subject",
     val_fraction: float = 0.2,
     split_seed: int = 3407,
+    n_folds: int = 1,
+    fold: int = 0,
 ) -> Split:
     """Deterministically split the development pool into train / validation.
 
     The official test ids are copied verbatim from the dataset layout.  An
     empty development pool (a blind-only dataset such as HRF) yields empty
     train / validation lists and every sample in ``test_ids``.
+
+    With ``n_folds > 1`` the development units are dealt round-robin into
+    ``n_folds`` folds and ``fold`` selects which one is held out, so that the
+    held-out folds of a full sweep cover the development pool exactly once
+    (out-of-fold predictions).  ``val_fraction`` is unused in that mode.
     """
     if strategy not in ("image", "subject"):
         raise SplitError(f"unknown split strategy {strategy!r}")
+    if n_folds < 1:
+        raise SplitError("n_folds must be >= 1")
+    if not 0 <= fold < n_folds:
+        raise SplitError(f"fold must be in [0, {n_folds}), got {fold}")
     ids = [s.id for s in samples]
     if len(ids) != len(set(ids)):
         raise SplitError(f"{dataset}: duplicate sample ids in dataset index")
@@ -143,6 +164,8 @@ def make_split(
 
     dev = [s for s in samples if s.id not in official]
     if not dev:
+        if n_folds > 1:
+            raise SplitError(f"{dataset}: cross-validation needs a development pool, but it is empty")
         return Split(dataset=dataset, strategy=strategy, split_seed=split_seed,
                      val_fraction=val_fraction, train_ids=[], val_ids=[], test_ids=sorted(official))
 
@@ -159,18 +182,44 @@ def make_split(
 
     groups = _units(dev, strategy)
     keys = sorted(groups)
-    if len(keys) < 2:
-        raise SplitError(f"{dataset}: need at least two {strategy} units to hold out validation")
     rng = random.Random(split_seed)
     rng.shuffle(keys)
-    n_val = max(1, round(len(keys) * val_fraction))
-    n_val = min(n_val, len(keys) - 1)
-    val_keys = set(keys[:n_val])
+
+    if n_folds > 1:
+        if len(keys) < n_folds:
+            raise SplitError(
+                f"{dataset}: need at least n_folds={n_folds} {strategy} units, found {len(keys)}"
+            )
+        val_keys = set(keys[fold::n_folds])
+    else:
+        if len(keys) < 2:
+            raise SplitError(f"{dataset}: need at least two {strategy} units to hold out validation")
+        n_val = max(1, round(len(keys) * val_fraction))
+        n_val = min(n_val, len(keys) - 1)
+        val_keys = set(keys[:n_val])
+
     val_ids = sorted(i for k in val_keys for i in groups[k])
     train_ids = sorted(i for k, v in groups.items() if k not in val_keys for i in v)
     return Split(dataset=dataset, strategy=strategy, split_seed=split_seed,
                  val_fraction=val_fraction, train_ids=train_ids, val_ids=val_ids,
-                 test_ids=sorted(official))
+                 test_ids=sorted(official), n_folds=n_folds, fold=fold)
+
+
+def fold_splits(
+    dataset: str,
+    samples: list[Sample],
+    official_test_ids: list[str],
+    *,
+    strategy: str = "subject",
+    split_seed: int = 3407,
+    n_folds: int = 5,
+) -> list[Split]:
+    """Every fold of a cross-validation sweep, in fold order."""
+    return [
+        make_split(dataset, samples, official_test_ids, strategy=strategy,
+                   split_seed=split_seed, n_folds=n_folds, fold=k)
+        for k in range(n_folds)
+    ]
 
 
 def validate_split(split: Split, samples: list[Sample]) -> None:

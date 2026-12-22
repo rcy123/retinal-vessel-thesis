@@ -3,7 +3,7 @@ import csv
 import numpy as np
 import pytest
 
-from udgw.stats import bootstrap_ci, compare_methods, holm_adjust, paired_test, read_per_image
+from udgw.stats import bootstrap_ci, compare_methods, holm_adjust, merge_oof, paired_test, read_per_image
 
 
 def test_paired_test_all_improved_matches_exact_wilcoxon():
@@ -101,3 +101,46 @@ def test_compare_methods_uses_shared_images_only(tmp_path):
     comp = out["metrics"]["f1"]["comparisons"]["a"]
     assert comp["n_shared_images"] == 1
     assert comp["mean_diff"] == pytest.approx(0.05)
+
+
+def _fold_csv(path, rows):
+    _write_csv(path, rows, ["image_id", "role", "f1", "cl_dice"])
+
+
+def test_merge_oof_combines_folds_and_feeds_compare_methods(tmp_path):
+    cols = ["image_id", "role", "f1", "cl_dice"]
+    f0, f1 = tmp_path / "f0.csv", tmp_path / "f1.csv"
+    _write_csv(f0, [{"image_id": "a", "role": "dev", "f1": 0.80, "cl_dice": 0.79},
+                    {"image_id": "b", "role": "dev", "f1": 0.82, "cl_dice": 0.81}], cols)
+    _write_csv(f1, [{"image_id": "c", "role": "dev", "f1": 0.84, "cl_dice": 0.83},
+                    {"image_id": "d", "role": "dev", "f1": 0.86, "cl_dice": 0.85}], cols)
+    merged = merge_oof([f0, f1], expected_ids=["a", "b", "c", "d"])
+    assert set(merged) == {"a", "b", "c", "d"}
+    assert merged["c"]["f1"] == pytest.approx(0.84)
+
+    # the merged OOF table is a drop-in input for the paired comparison
+    other = tmp_path / "other.csv"
+    _write_csv(other, [{"image_id": i, "role": "dev", "f1": v - 0.01, "cl_dice": v - 0.01}
+                       for i, v in (("a", 0.80), ("b", 0.82), ("c", 0.84), ("d", 0.86))], cols)
+    out = compare_methods({"new": merged, "old": read_per_image(other)},
+                          reference="old", metrics=["f1"], n_boot=100)
+    assert out["metrics"]["f1"]["comparisons"]["new"]["n_shared_images"] == 4
+
+
+def test_merge_oof_rejects_overlapping_folds(tmp_path):
+    f0, f1 = tmp_path / "f0.csv", tmp_path / "f1.csv"
+    _fold_csv(f0, [{"image_id": "a", "role": "dev", "f1": 0.8, "cl_dice": 0.79}])
+    _fold_csv(f1, [{"image_id": "a", "role": "dev", "f1": 0.9, "cl_dice": 0.89}])
+    with pytest.raises(ValueError, match="more than one fold"):
+        merge_oof([f0, f1])
+
+
+def test_merge_oof_rejects_incomplete_sweep(tmp_path):
+    f0 = tmp_path / "f0.csv"
+    _fold_csv(f0, [{"image_id": "a", "role": "dev", "f1": 0.8, "cl_dice": 0.79}])
+    with pytest.raises(ValueError, match="coverage mismatch"):
+        merge_oof([f0], expected_ids=["a", "b"])
+    with pytest.raises(ValueError, match="unexpected"):
+        merge_oof([f0], expected_ids=[])
+    # without expected_ids a partial merge is allowed (caller takes responsibility)
+    assert set(merge_oof([f0])) == {"a"}

@@ -235,6 +235,7 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
     split = make_split(
         cfg.dataset, list(index.samples), list(index.official_test_ids),
         strategy=cfg.split.strategy, val_fraction=cfg.split.val_fraction, split_seed=cfg.split.split_seed,
+        n_folds=cfg.split.n_folds, fold=cfg.split.fold,
     )
     validate_split(split, list(index.samples))
     if not split.train_ids:

@@ -105,6 +105,30 @@ def read_per_image(path: str | Path) -> dict[str, dict[str, float]]:
     return rows
 
 
+def merge_oof(per_image_csvs, *, expected_ids=None) -> dict[str, dict[str, float]]:
+    """Merge out-of-fold per-image CSVs into one row per development image.
+
+    Every image must be held out by exactly one fold, so a duplicate across
+    files means the folds overlap.  When ``expected_ids`` is given, the merged
+    set must equal it exactly — a partial sweep is not an OOF estimate.
+    The result feeds ``compare_methods`` directly.
+    """
+    merged: dict[str, dict[str, float]] = {}
+    for path in per_image_csvs:
+        for image_id, values in read_per_image(path).items():
+            if image_id in merged:
+                raise ValueError(f"image {image_id!r} is held out by more than one fold")
+            merged[image_id] = values
+    if expected_ids is not None:
+        expected, got = set(expected_ids), set(merged)
+        if got != expected:
+            raise ValueError(
+                f"OOF coverage mismatch: missing {sorted(expected - got)}, "
+                f"unexpected {sorted(got - expected)}"
+            )
+    return merged
+
+
 def compare_methods(runs: dict[str, dict[str, dict[str, float]]], *, reference: str | None = None,
                     metrics: list[str] | None = None, n_boot: int = 5000, seed: int = 0) -> dict:
     """Compare every run against a reference on shared images, per metric.

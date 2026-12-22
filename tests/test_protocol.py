@@ -2,7 +2,7 @@ import pytest
 
 from udgw.protocol import (
     BlindReuseError, EvaluationLedger, ProtocolError, RoleRegistry, Sample, Split,
-    SplitError, make_split, validate_split,
+    SplitError, fold_splits, make_split, validate_split,
 )
 
 
@@ -173,4 +173,87 @@ def test_split_from_dict_roundtrip():
     split = make_split("DRIVE", samples, [], strategy="image", val_fraction=0.4, split_seed=2)
     again = Split.from_dict(split.to_dict())
     assert again.to_dict() == split.to_dict()
+    assert again.hash() == split.hash()
+
+
+# ------------------------------------------------------- cross-validation / OOF
+def test_folds_cover_development_pool_exactly_once():
+    samples = _fake_images(20)
+    official = [s.id for s in samples[16:]]
+    dev = [s.id for s in samples[:16]]
+    folds = fold_splits("DRIVE", samples, official, strategy="image", split_seed=3407, n_folds=4)
+    assert len(folds) == 4
+    held_out = []
+    for k, split in enumerate(folds):
+        validate_split(split, samples)
+        assert split.fold == k and split.n_folds == 4
+        assert set(split.test_ids) == set(official)
+        assert set(split.train_ids) | set(split.val_ids) == set(dev)
+        assert not set(split.train_ids) & set(split.val_ids)
+        held_out.extend(split.val_ids)
+    assert sorted(held_out) == sorted(dev)
+    assert len(held_out) == len(set(held_out))
+    assert len({s.hash() for s in folds}) == 4
+
+
+def test_folds_keep_subjects_together():
+    samples, official = _chase_samples()
+    by_id = {s.id: s for s in samples}
+    folds = fold_splits("CHASEDB1", samples, official, strategy="subject", split_seed=7, n_folds=5)
+    seen = []
+    for split in folds:
+        validate_split(split, samples)
+        subjects = {by_id[i].subject for i in split.val_ids}
+        # every image of a held-out subject is held out together
+        for subj in subjects:
+            eyes = [s.id for s in samples if s.subject == subj and s.id not in official]
+            assert set(eyes) <= set(split.val_ids)
+        seen.extend(split.val_ids)
+    dev = [s.id for s in samples if s.id not in set(official)]
+    assert sorted(seen) == sorted(dev)
+
+
+def test_folds_are_deterministic_and_seed_dependent():
+    samples, official = _chase_samples()
+    a = fold_splits("CHASEDB1", samples, official, strategy="subject", split_seed=7, n_folds=5)
+    b = fold_splits("CHASEDB1", samples, official, strategy="subject", split_seed=7, n_folds=5)
+    assert [s.to_dict() for s in a] == [s.to_dict() for s in b]
+    c = fold_splits("CHASEDB1", samples, official, strategy="subject", split_seed=8, n_folds=5)
+    assert [s.val_ids for s in a] != [s.val_ids for s in c]
+
+
+def test_fold_arguments_are_validated():
+    samples = _fake_images(10)
+    with pytest.raises(SplitError, match="n_folds must be >= 1"):
+        make_split("DRIVE", samples, [], strategy="image", n_folds=0)
+    with pytest.raises(SplitError, match="fold must be in"):
+        make_split("DRIVE", samples, [], strategy="image", n_folds=3, fold=3)
+    with pytest.raises(SplitError, match="fold must be in"):
+        make_split("DRIVE", samples, [], strategy="image", n_folds=3, fold=-1)
+    with pytest.raises(SplitError, match="at least n_folds=6"):
+        make_split("DRIVE", _fake_images(4), [], strategy="image", n_folds=6, fold=0)
+
+
+def test_folds_refuse_blind_only_dataset():
+    samples = _fake_images(3)
+    with pytest.raises(SplitError, match="needs a development pool"):
+        make_split("HRF", samples, [s.id for s in samples], strategy="image", n_folds=3, fold=0)
+
+
+def test_plain_holdout_hash_is_unchanged_by_fold_support():
+    """Splits written before cross-validation existed must keep their audit hash."""
+    samples = _fake_images(8)
+    split = make_split("DRIVE", samples, [], strategy="image", val_fraction=0.25, split_seed=3)
+    doc = split.to_dict()
+    assert "n_folds" not in doc and "fold" not in doc
+    legacy = Split.from_dict({k: v for k, v in doc.items()})
+    assert legacy.n_folds == 1 and legacy.fold == 0
+    assert legacy.hash() == split.hash()
+
+
+def test_fold_split_roundtrip_carries_fold_identity():
+    samples = _fake_images(12)
+    split = make_split("DRIVE", samples, [], strategy="image", n_folds=3, fold=1, split_seed=5)
+    again = Split.from_dict(split.to_dict())
+    assert again.n_folds == 3 and again.fold == 1
     assert again.hash() == split.hash()

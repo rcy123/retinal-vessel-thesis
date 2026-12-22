@@ -31,7 +31,7 @@ src/udgw/
   train.py              fit()、EMA、AMP、warmup+cosine、resume
   evaluate.py           checkpoint 评测、逐图 CSV、ledger 记录
   stats.py              配对 Wilcoxon + Holm + bootstrap CI + rank-biserial
-  cli.py                udgw {train, eval, stats, split, doctor}
+  cli.py                udgw {train, eval, stats, oof, split, doctor}
 tests/                  pytest 测试（合成数据，不依赖真实数据集与 GPU）
 .github/workflows/ci.yml
 ```
@@ -98,6 +98,39 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
            --reference old --metrics f1,cl_dice,auc_roc --out stats.json
 ```
 
+### 交叉验证与 out-of-fold（OOF）
+
+小划分（4 图验证 / 4 图测试）的配对检验最小可达 p = 0.125，任何比较都不可能显著。
+把开发池全部图像各留出一次，可把配对样本量从 4 提到 20（DRIVE）：
+
+```bash
+# 配置里设 split.n_folds=5，逐折改 split.fold=0..4（其余字段不变）
+for k in 0 1 2 3 4; do
+  python - "$k" <<'PY'
+import json, sys
+cfg = json.load(open("configs/unet_drive_bce.json", encoding="utf-8"))
+cfg["split"]["n_folds"], cfg["split"]["fold"] = 5, int(sys.argv[1])
+json.dump(cfg, open(f"configs/cv_fold{sys.argv[1]}.json", "w", encoding="utf-8"), indent=2)
+PY
+  udgw train --config "configs/cv_fold$k.json" --device cuda
+  udgw eval --run "runs/unet_drive_bce/fold_$k" --checkpoint best --split val
+done
+
+# 合并成一张 OOF 逐图表（校验折间不重叠、覆盖完整、同一 sweep）
+udgw oof --runs runs/unet_drive_bce/fold_{0,1,2,3,4} --out runs/oof_a.csv
+
+# 两个方法各跑一遍 sweep，再在全部 20 张开发图上做配对检验
+udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
+           --metrics f1,cl_dice,thin_recall --out stats_oof.json
+```
+
+`udgw oof` 会拒绝：重复的折、`n_folds<2` 的普通 holdout run、不同 sweep（dataset/strategy/split_seed/n_folds 不一致）、
+以及覆盖不完整的合并。官方测试集在每一折都原样保留，不参与 OOF。
+
+> **口径提醒**：`best` checkpoint 是按该折验证指标选的，因此 OOF 数值相对"完全未见"略偏乐观。
+> 各方法用同一选点规则时，这一偏差在**配对比较**中基本抵消；但不要把 OOF 数值当作无偏的绝对性能估计。
+> 需要无偏估计时应改用嵌套 CV（内层选点、外层评测）。
+
 产出目录（`runs/<name>/`）：`split.json`、`preprocess.json`、`history.jsonl`、`latest.pt`、`best.pt`、`model_epoch_*.pt`、`summary.json`、`eval_test/{per_image_test.csv,summary_test.json}`。
 
 ---
@@ -109,6 +142,7 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
 | `name`, `seed`, `dataset`, `data_root`, `output_dir`, `protocol_dir` | 实验标识与路径；`data_root` 为 null 时取 `$UDGW_DATA_ROOT` |
 | `split.strategy` | `image` 或 `subject`。开发池中任一受试者拥有多张图时（CHASEDB1 左右眼），`image` 会被直接拒绝，必须用 `subject` |
 | `split.val_fraction`, `split.split_seed` | 验证比例与划分种子 |
+| `split.n_folds`, `split.fold` | `n_folds>1` 启用交叉验证：开发池按 `split_seed` 轮转发牌成 `n_folds` 折，`fold` 指定本次留出哪一折；此时 `val_fraction` 不生效，run 目录自动变为 `<output_dir>/<name>/fold_<k>` |
 | `model.name`, `model.params` | 模型名（注册表）与构造参数；未知名或未知参数报错 |
 | `loss.name`, `loss.dice_weight` | `bce` / `dice` / `bce_dice` |
 | `optim.*` | `adam` / `adamw` / `sgd`，`lr`、`weight_decay`、`grad_clip` |
@@ -172,11 +206,11 @@ udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/pe
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 59 个测试，CPU 上 < 10 s
+pytest -q            # 72 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 
-测试使用 `tests/conftest.py` 生成的小型合成 DRIVE 布局（6 训练图 + 2 测试图），覆盖：配置严格性、划分与防泄漏、FOV-only 预处理、patch 采样可复现、指标手算校验、滑窗 padding、训练/续训逐位一致、EMA、评测 CSV 与 ledger、统计检验与 Holm、CLI。
+测试使用 `tests/conftest.py` 生成的小型合成 DRIVE 布局（6 训练图 + 2 测试图），覆盖：配置严格性、划分与防泄漏（含多图受试者拒绝 image 策略）、FOV-only 预处理、patch 采样可复现、指标手算校验、滑窗 padding、训练/续训逐位一致、EMA、评测 CSV 与 ledger、统计检验与 Holm、**交叉验证折划分与 OOF 合并（含 3 折端到端 sweep）**、CLI。
 
 GitHub Actions（`.github/workflows/ci.yml`）：`lint`（ruff）+ `test`（Python 3.10/3.11/3.12 矩阵，安装 CPU 版 torch，pytest + coverage）。
 
