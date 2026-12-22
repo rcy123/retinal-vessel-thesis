@@ -33,6 +33,8 @@ src/udgw/
   stats.py              配对 Wilcoxon + Holm + bootstrap CI + rank-biserial
   cli.py                udgw {train, eval, stats, oof, split, doctor}
 tests/                  pytest 测试（合成数据，不依赖真实数据集与 GPU）
+tools/make_tables.py    从 per-image CSV 生成论文表格（LaTeX + Markdown），禁止手工誊抄
+PROTOCOL.md             冻结的评测与分析协议（终点/聚合/检验/统计力预算/工作点控制）
 .github/workflows/ci.yml
 ```
 
@@ -218,13 +220,32 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 85 个测试，CPU 上 < 10 s
+pytest -q            # 93 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 
 测试使用 `tests/conftest.py` 生成的小型合成 DRIVE 布局（6 训练图 + 2 测试图），覆盖：配置严格性、划分与防泄漏（含多图受试者拒绝 image 策略）、FOV-only 预处理、patch 采样可复现、指标手算校验、滑窗 padding、训练/续训逐位一致、EMA、评测 CSV 与 ledger、统计检验与 Holm、**交叉验证折划分与 OOF 合并（含 3 折端到端 sweep）**、CLI。
 
 GitHub Actions（`.github/workflows/ci.yml`）：`lint`（ruff）+ `test`（Python 3.10/3.11/3.12 矩阵，安装 CPU 版 torch，pytest + coverage）。
+
+---
+
+## 11.5 协议冻结与论文表格
+
+**[`PROTOCOL.md`](PROTOCOL.md) 是冻结的评测与分析协议**，在实验开跑前写定：双主终点（`thin_recall` + `cl_dice`）、macro 聚合、以图像/受试者为单元的配对 Wilcoxon + Holm + bootstrap CI、**统计力预算**（STARE 4 图与 CHASE 4 受试者最小可达 p=0.125，任何比较都不可能显著）、固定阈值 0.5、**工作点控制**（拓扑指标必须在匹配 specificity 下复核）、管径分层定义、队列分离。修改须升版本号并评估是否重跑。
+
+**论文表格由脚本生成，禁止手工誊抄**：
+
+```bash
+python tools/make_tables.py summary --csv unet=runs/a/eval_test/per_image_test.csv \
+    ours=runs/b/eval_test/per_image_test.csv --metrics f1,cl_dice,thin_recall --out tables/
+python tools/make_tables.py paired --csv new=... old=... --reference old \
+    --metrics f1,cl_dice --out tables/
+```
+
+输出 booktabs LaTeX 与 Markdown 两份。自动从同目录 `summary_*.json` 回收阈值与管径口径写进表注；
+**若参与比较的 run 使用了不同的管径定义会告警**——此时 thin/mid/thick 列指代不同血管群体，不可比较。
+p 值小于 0.001 时渲染为 `<0.001`，不写 `0.000`。
 
 ---
 
