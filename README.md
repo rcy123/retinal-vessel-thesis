@@ -143,6 +143,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 | `split.strategy` | `image` 或 `subject`。开发池中任一受试者拥有多张图时（CHASEDB1 左右眼），`image` 会被直接拒绝，必须用 `subject` |
 | `split.val_fraction`, `split.split_seed` | 验证比例与划分种子 |
 | `split.n_folds`, `split.fold` | `n_folds>1` 启用交叉验证：开发池按 `split_seed` 轮转发牌成 `n_folds` 折，`fold` 指定本次留出哪一折；此时 `val_fraction` 不生效，run 目录自动变为 `<output_dir>/<name>/fold_<k>` |
+| `preprocess.*` | `mode`（`rgb` / `green` / `gray`）、`clahe_clip`、`clahe_tile`、`gamma`。只在训练集 FOV 上拟合 mean/std/z-clip；拟合结果写入 `preprocess.json` 与 checkpoint。`mode=green/gray` 时 `model.params.in_channels` 必须为 1 |
 | `model.name`, `model.params` | 模型名（注册表）与构造参数；未知名或未知参数报错 |
 | `loss.name`, `loss.dice_weight` | `bce` / `dice` / `bce_dice` |
 | `optim.*` | `adam` / `adamw` / `sgd`，`lr`、`weight_decay`、`grad_clip` |
@@ -199,6 +200,8 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 - 用 `fit(..., max_epochs=k)` 或 `--max-epochs k` 截断后再 `--resume`，第 k+1 轮的 `train_loss` 与指标与不中断运行逐位相同（CPU 测试覆盖）。
 - checkpoint 含 `raw_model_state`（继续训练用）与 `model_state`（评测用：启用 EMA 时为 EMA 权重），以及 optimizer / scheduler / scaler 状态。
 - 同配置两次运行的 `split_hash`、`history.jsonl`（除 `seconds`）、`best` 完全一致（测试覆盖）。
+- **审计键向后兼容**：`split.n_folds=1` 与默认 `preprocess` 不会写进 `to_dict()`，因此交叉验证与可配置预处理上线**之前**写下的 `config_hash` / `split_hash` 仍然有效，旧 run 可继续 resume 与评测。实际生效的划分与预处理始终记录在 checkpoint 的 `split` / `preprocess_state` 中，不因省略而丢失（测试覆盖，并已对既有真实 checkpoint 核验）。
+- 同一 run 目录复用 `preprocess.json` 时，若其 `mode/clahe_clip/clahe_tile/gamma` 与当前配置不符，直接报错，不静默沿用旧预处理。
 - 注意：GPU 上 `amp=true` 不保证逐位复现；默认 `amp=false`。
 
 ---
@@ -206,7 +209,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 72 个测试，CPU 上 < 10 s
+pytest -q            # 77 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 

@@ -155,3 +155,34 @@ def test_three_fold_oof_sweep_covers_development_pool(tmp_path, config_factory):
     plain = RunConfig.from_dict(config_factory(name="plain"))
     fit(plain, device="cpu")
     assert main(["oof", "--runs", str(plain.resolve_run_dir()), "--out", str(out)]) == 1
+
+
+def test_preprocessing_hyperparameters_reach_the_fitted_state(tmp_path, config_factory):
+    """Green-channel training must be expressible in config, not by editing code."""
+    import torch
+
+    cfg = RunConfig.from_dict(config_factory(
+        name="green",
+        preprocess={"mode": "green", "clahe_clip": 2.0, "clahe_tile": 8, "gamma": 1.2},
+        model={"name": "unet", "params": {"base_channels": 4, "in_channels": 1, "out_channels": 1}},
+    ))
+    cfg.validate()
+    run_dir = cfg.resolve_run_dir()
+    fit(cfg, device="cpu")
+
+    state = json.loads((run_dir / "preprocess.json").read_text(encoding="utf-8"))
+    assert state["mode"] == "green"
+    assert state["clahe_clip"] == 2.0 and state["clahe_tile"] == 8 and state["gamma"] == 1.2
+    assert len(state["mean"]) == len(state["std"]) == 1  # one channel, not three
+
+    ck = torch.load(run_dir / "best.pt", map_location="cpu", weights_only=False)
+    assert ck["preprocess_state"]["mode"] == "green"
+    assert ck["config"]["preprocess"]["gamma"] == 1.2
+
+
+def test_reusing_preprocess_state_with_other_settings_is_refused(tmp_path, config_factory):
+    cfg = RunConfig.from_dict(config_factory(name="pp"))
+    fit(cfg, device="cpu")
+    changed = RunConfig.from_dict(config_factory(name="pp", preprocess={"gamma": 1.2}))
+    with pytest.raises(ConfigError, match="different preprocessing settings"):
+        fit(changed, device="cpu")

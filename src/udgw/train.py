@@ -259,8 +259,16 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
         state = PreprocessState.from_dict(json.loads(state_path.read_text(encoding="utf-8")))
         if state.fit_ids != list(split.train_ids):
             raise ConfigError("preprocess.json was fitted on a different training split")
+        if (state.mode, state.clahe_clip, state.clahe_tile, state.gamma) != (
+            cfg.preprocess.mode, cfg.preprocess.clahe_clip, cfg.preprocess.clahe_tile, cfg.preprocess.gamma
+        ):
+            raise ConfigError("preprocess.json was fitted with different preprocessing settings")
     else:
-        state = fit_preprocessor(index, split.train_ids)
+        state = fit_preprocessor(
+            index, split.train_ids, mode=cfg.preprocess.mode,
+            clahe_clip=cfg.preprocess.clahe_clip, clahe_tile=cfg.preprocess.clahe_tile,
+            gamma=cfg.preprocess.gamma,
+        )
         state_path.write_text(json.dumps(state.to_dict(), indent=2) + "\n", encoding="utf-8")
 
     images, masks = preload_arrays(index, split.train_ids, state)

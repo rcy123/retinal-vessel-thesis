@@ -80,6 +80,20 @@ class PatchConfig:
 
 
 @dataclass
+class PreprocessConfig:
+    """Hyperparameters of the FOV-only preprocessing fitted on the training split.
+
+    The fitted statistics (mean / std / z-clip bounds) are data-derived and live
+    in ``PreprocessState``, not here.
+    """
+
+    mode: str = "rgb"  # "rgb" | "green" | "gray"
+    clahe_clip: float = 3.0
+    clahe_tile: int = 16
+    gamma: float = 1.5
+
+
+@dataclass
 class InferConfig:
     patch_size: int = 128
     stride: int = 64
@@ -102,6 +116,7 @@ class RunConfig:
     output_dir: str = "runs"
     protocol_dir: str | None = None  # defaults to $UDGW_PROTOCOL_DIR or <output_dir>/protocol
     split: SplitConfig = field(default_factory=SplitConfig)
+    preprocess: PreprocessConfig = field(default_factory=PreprocessConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     loss: LossConfig = field(default_factory=LossConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
@@ -130,7 +145,16 @@ class RunConfig:
         return cfg
 
     def to_dict(self) -> dict:
-        return dataclasses.asdict(self)
+        out = dataclasses.asdict(self)
+        # Default-valued blocks are omitted so config hashes written before
+        # cross-validation and configurable preprocessing existed stay valid
+        # audit keys. Nothing is lost: the realised split and preprocessing are
+        # always recorded in the checkpoint's split / preprocess_state.
+        if out["split"]["n_folds"] == 1:
+            del out["split"]["n_folds"], out["split"]["fold"]
+        if out["preprocess"] == dataclasses.asdict(PreprocessConfig()):
+            del out["preprocess"]
+        return out
 
     def save(self, path: str | os.PathLike) -> None:
         Path(path).write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -152,6 +176,15 @@ class RunConfig:
             raise ConfigError("split.n_folds must be >= 1")
         if not 0 <= s.fold < s.n_folds:
             raise ConfigError(f"split.fold must be in [0, {s.n_folds}), got {s.fold}")
+        p = self.preprocess
+        if p.mode not in ("rgb", "green", "gray"):
+            raise ConfigError("preprocess.mode must be rgb, green or gray")
+        if p.clahe_clip <= 0:
+            raise ConfigError("preprocess.clahe_clip must be positive")
+        if p.clahe_tile < 1:
+            raise ConfigError("preprocess.clahe_tile must be >= 1")
+        if p.gamma <= 0:
+            raise ConfigError("preprocess.gamma must be positive")
         t = self.train
         if t.epochs < 1 or t.patches_per_epoch < 1 or t.batch_size < 1 or t.grad_accum < 1:
             raise ConfigError("train.epochs/patches_per_epoch/batch_size/grad_accum must be positive")

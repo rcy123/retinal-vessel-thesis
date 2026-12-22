@@ -82,3 +82,53 @@ def test_fold_runs_get_separate_directories():
     a = RunConfig.from_dict({"split": {"n_folds": 3, "fold": 0}})
     b = RunConfig.from_dict({"split": {"n_folds": 3, "fold": 1}})
     assert a.config_hash() != b.config_hash()
+
+
+def test_preprocess_validation():
+    RunConfig.from_dict({"preprocess": {"mode": "green", "clahe_clip": 2.0,
+                                        "clahe_tile": 8, "gamma": 1.2}}).validate()
+    for bad in ({"mode": "cmyk"}, {"clahe_clip": 0.0}, {"clahe_tile": 0}, {"gamma": 0.0}):
+        with pytest.raises(ConfigError, match="preprocess"):
+            RunConfig.from_dict({"preprocess": bad}).validate()
+
+
+def test_preprocess_defaults_do_not_change_config_hash():
+    cfg = RunConfig()
+    assert "preprocess" not in cfg.to_dict()
+    changed = RunConfig.from_dict({"preprocess": {"mode": "green"}})
+    assert changed.to_dict()["preprocess"]["mode"] == "green"
+    assert changed.config_hash() != cfg.config_hash()
+    assert RunConfig.from_dict(changed.to_dict()).config_hash() == changed.config_hash()
+
+
+def test_legacy_config_without_fold_or_preprocess_blocks_keeps_its_hash():
+    """Checkpoints written before these fields existed must still resume/audit."""
+    legacy = {
+        "name": "legacy", "seed": 1, "dataset": "DRIVE", "data_root": None,
+        "output_dir": "runs", "protocol_dir": None,
+        "split": {"strategy": "image", "val_fraction": 0.2, "split_seed": 3407},
+        "model": {"name": "unet", "params": {"in_channels": 3, "out_channels": 1, "base_channels": 64}},
+        "loss": {"name": "bce", "dice_weight": 1.0},
+        "optim": {"name": "adam", "lr": 5e-4, "weight_decay": 1e-5, "grad_clip": 0.0},
+        "schedule": {"name": "cosine", "unit": "update", "eta_min": 1e-6, "warmup_updates": 0},
+        "train": {"epochs": 40, "patches_per_epoch": 16000, "batch_size": 32, "grad_accum": 2,
+                  "amp": False, "num_workers": 0, "early_stop_patience": 10, "ema_decay": 0.0,
+                  "deterministic": True, "save_every": 10, "init_from": None},
+        "patch": {"size": 128, "foreground_fraction": 0.0, "augment": True},
+        "infer": {"patch_size": 128, "stride": 64, "batch_size": 16, "amp": False},
+        "select": {"metric": "macro_auc", "threshold": 0.5},
+    }
+    cfg = RunConfig.from_dict(legacy)
+    cfg.validate()
+    assert cfg.to_dict() == legacy
+    assert cfg.preprocess.mode == "rgb" and cfg.split.n_folds == 1
+
+    # adding either block explicitly at its default must not change the hash
+    with_defaults = json.loads(json.dumps(legacy))
+    with_defaults["split"].update({"n_folds": 1, "fold": 0})
+    with_defaults["preprocess"] = {"mode": "rgb", "clahe_clip": 3.0, "clahe_tile": 16, "gamma": 1.5}
+    assert RunConfig.from_dict(with_defaults).config_hash() == cfg.config_hash()
+
+    # a real change to either must change it
+    for override in ({"split": {"n_folds": 5, "fold": 0}}, {"preprocess": {"mode": "green"}}):
+        assert RunConfig.from_dict({**legacy, **override}).config_hash() != cfg.config_hash()
