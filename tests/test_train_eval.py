@@ -1,10 +1,11 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from udgw.config import ConfigError, RunConfig
 from udgw.evaluate import EvaluationError, evaluate_run
-from udgw.protocol import EvaluationLedger, ProtocolError
+from udgw.protocol import BlindReuseError, EvaluationLedger, ProtocolError
 from udgw.train import fit
 
 _VOLATILE = {"seconds"}
@@ -214,3 +215,81 @@ def test_evaluation_records_the_caliber_definition(tmp_path, config_factory):
     res_px = evaluate_run(plain.resolve_run_dir(), checkpoint="best", split="val",
                           device="cpu", protocol_dir=proto)
     assert res_px["caliber"]["unit"] == "px" and res_px["caliber"]["pixel_size_um"] is None
+
+
+def _trained_drive(tmp_path, config_factory, name="src"):
+    cfg = RunConfig.from_dict(config_factory(name=name))
+    cfg.validate()
+    fit(cfg, device="cpu")
+    return cfg.resolve_run_dir()
+
+
+def test_cross_dataset_evaluation_uses_the_target_ids_and_role(tmp_path, config_factory, mini_drive):
+    from conftest import make_synthetic_chasedb1
+    from udgw.protocol import EvaluationLedger
+
+    make_synthetic_chasedb1(mini_drive.parent)
+    run_dir = _trained_drive(tmp_path, config_factory)
+    proto = tmp_path / "protocol"
+
+    res = evaluate_run(run_dir, checkpoint="best", split="test", device="cpu",
+                       protocol_dir=proto, target_dataset="CHASEDB1")
+    assert res["dataset"] == "CHASEDB1" and res["source_dataset"] == "DRIVE"
+    assert res["target_dataset"] == "CHASEDB1"
+    assert res["role"] == "exploratory"
+    assert res["n_images"] == 4  # subjects 11/12, both eyes
+    csv_path = Path(res["per_image_csv"])
+    assert csv_path.name == "per_image_CHASEDB1_test.csv"
+    assert csv_path.parent.name == "eval_CHASEDB1_test"
+    ids = [line.split(",")[0] for line in csv_path.read_text(encoding="utf-8").splitlines()[1:]]
+    assert sorted(ids) == ["Image_11L", "Image_11R", "Image_12L", "Image_12R"]
+
+    record = EvaluationLedger(proto / "evaluation_ledger.jsonl").records()[-1]
+    assert record["dataset"] == "CHASEDB1" and record["source_dataset"] == "DRIVE"
+
+    # the source evaluation is untouched and still available
+    src = evaluate_run(run_dir, checkpoint="best", split="test", device="cpu", protocol_dir=proto)
+    assert src["dataset"] == "DRIVE" and src["n_images"] == 2
+    assert Path(src["per_image_csv"]).name == "per_image_test.csv"
+
+    # 'all' covers the target development images too
+    every = evaluate_run(run_dir, checkpoint="best", split="all", device="cpu",
+                         protocol_dir=proto, target_dataset="CHASEDB1")
+    assert every["n_images"] == 8
+
+
+def test_cross_dataset_blind_guard_follows_the_target_not_the_source(tmp_path, config_factory, mini_drive):
+    from conftest import make_synthetic_hrf
+
+    make_synthetic_hrf(mini_drive.parent, n=3)
+    run_dir = _trained_drive(tmp_path, config_factory, name="src_blind")
+    proto = tmp_path / "protocol"
+
+    res = evaluate_run(run_dir, checkpoint="best", split="test", device="cpu",
+                       protocol_dir=proto, target_dataset="HRF")
+    assert res["role"] == "blind" and res["dataset"] == "HRF" and res["n_images"] == 3
+
+    # HRF may be used once; a second cross-domain evaluation is refused
+    with pytest.raises(BlindReuseError, match="HRF"):
+        evaluate_run(run_dir, checkpoint="best", split="test", device="cpu",
+                     protocol_dir=proto, target_dataset="HRF")
+    # the source dataset is not blind, so its own evaluation is still allowed
+    assert evaluate_run(run_dir, checkpoint="best", split="test", device="cpu",
+                        protocol_dir=proto)["role"] == "exploratory"
+
+
+def test_cross_dataset_invalid_combinations_are_refused(tmp_path, config_factory, mini_drive):
+    from conftest import make_synthetic_chasedb1
+
+    make_synthetic_chasedb1(mini_drive.parent)
+    run_dir = _trained_drive(tmp_path, config_factory, name="src_bad")
+    proto = tmp_path / "protocol"
+    with pytest.raises(EvaluationError, match="no source validation split"):
+        evaluate_run(run_dir, split="val", device="cpu", protocol_dir=proto, target_dataset="CHASEDB1")
+    with pytest.raises(EvaluationError, match="needs target_dataset"):
+        evaluate_run(run_dir, split="all", device="cpu", protocol_dir=proto)
+    with pytest.raises(EvaluationError, match="unknown split"):
+        evaluate_run(run_dir, split="bogus", device="cpu", protocol_dir=proto)
+    # naming the source dataset is not a cross-domain evaluation
+    same = evaluate_run(run_dir, split="test", device="cpu", protocol_dir=proto, target_dataset="DRIVE")
+    assert same["target_dataset"] is None and same["dataset"] == "DRIVE"

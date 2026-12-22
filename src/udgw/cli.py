@@ -25,11 +25,13 @@ def _cmd_eval(args) -> int:
     res = evaluate_run(
         args.run, checkpoint=args.checkpoint, split=args.split, role=args.role,
         device=args.device, out_dir=args.out, protocol_dir=args.protocol_dir,
-        force_blind=args.force_blind,
+        force_blind=args.force_blind, target_dataset=args.target_dataset,
     )
     keys = ("f1", "cl_dice", "auc_roc", "hd95")
     headline = {k: res["metrics"][k]["mean"] for k in keys if k in res["metrics"]}
-    print(json.dumps({"role": res["role"], "n_images": res["n_images"], "metrics": headline}, indent=2))
+    print(json.dumps({"dataset": res["dataset"], "source_dataset": res["source_dataset"],
+                      "role": res["role"], "n_images": res["n_images"],
+                      "metrics": headline}, indent=2))
     return 0
 
 
@@ -153,7 +155,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("eval", help="evaluate a checkpoint on a split")
     p.add_argument("--run", required=True)
     p.add_argument("--checkpoint", default="best")
-    p.add_argument("--split", choices=("val", "test"), default="test")
+    p.add_argument("--split", choices=("val", "test", "all"), default="test",
+                   help="'all' is only valid with --target-dataset")
+    p.add_argument("--target-dataset", default=None,
+                   help="evaluate on another dataset's images (cross-domain); role/blind guard follow it")
     p.add_argument("--role", default=None)
     p.add_argument("--out", default=None)
     p.add_argument("--protocol-dir", default=None)

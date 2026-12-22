@@ -34,8 +34,15 @@ def _checkpoint_path(run_dir: Path, checkpoint: str) -> Path:
 
 def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = "test",
                  role: str | None = None, device: str | None = None, out_dir: str | Path | None = None,
-                 protocol_dir: str | Path | None = None, force_blind: bool = False) -> dict:
-    """Run sliding-window inference on the requested split and record the result."""
+                 protocol_dir: str | Path | None = None, force_blind: bool = False,
+                 target_dataset: str | None = None) -> dict:
+    """Run sliding-window inference on the requested split and record the result.
+
+    ``target_dataset`` evaluates the checkpoint on a *different* dataset's
+    images (cross-domain generalisation).  Weights and preprocessing state stay
+    as trained; the evaluation role and the blind-use guard are resolved
+    against the dataset actually being evaluated, never the training one.
+    """
     run_dir = Path(run_dir)
     ckpt_path = _checkpoint_path(run_dir, checkpoint)
     if not ckpt_path.exists():
@@ -44,25 +51,43 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
     cfg = RunConfig.from_dict(ck["config"])
     cfg.validate()
     split_obj = Split.from_dict(ck["split"])
-    index = discover(cfg.resolve_data_root(), cfg.dataset)
-    validate_split(split_obj, list(index.samples))
-    ids = list(split_obj.test_ids) if split == "test" else list(split_obj.val_ids) if split == "val" else []
+
+    if target_dataset == cfg.dataset:
+        target_dataset = None
+    cross = target_dataset is not None
+    if split not in ("test", "val", "all"):
+        raise EvaluationError(f"unknown split {split!r}")
+    if split == "all" and not cross:
+        raise EvaluationError("split='all' needs target_dataset; on the source it would include training images")
+    if split == "val" and cross:
+        raise EvaluationError("a cross-dataset evaluation has no source validation split; use 'test' or 'all'")
+
+    if cross:
+        index = discover(cfg.resolve_data_root(), target_dataset)
+        ids = list(index.official_test_ids) if split == "test" else index.ids()
+        eval_dataset = target_dataset
+    else:
+        index = discover(cfg.resolve_data_root(), cfg.dataset)
+        validate_split(split_obj, list(index.samples))
+        ids = list(split_obj.test_ids) if split == "test" else list(split_obj.val_ids)
+        eval_dataset = cfg.dataset
     if not ids:
-        raise EvaluationError(f"split {split!r} is empty for {cfg.dataset}")
+        raise EvaluationError(f"split {split!r} is empty for {eval_dataset}")
 
     proto_dir = Path(protocol_dir) if protocol_dir else cfg.resolve_protocol_dir()
     registry = RoleRegistry.load(proto_dir / "registry.json")
     if not (proto_dir / "registry.json").exists():
         proto_dir.mkdir(parents=True, exist_ok=True)
         registry.save(proto_dir / "registry.json")
-    effective_role = registry.resolve_role(cfg.dataset, split, role)
+    role_split = "test" if cross else split
+    effective_role = registry.resolve_role(eval_dataset, role_split, role)
     ledger = EvaluationLedger(proto_dir / "evaluation_ledger.jsonl")
     if effective_role == "blind":
-        if split != "test":
+        if role_split != "test":
             raise EvaluationError("blind evaluation must use the official test split")
-        if ledger.has_blind(cfg.dataset) and not force_blind:
+        if ledger.has_blind(eval_dataset) and not force_blind:
             raise BlindReuseError(
-                f"{cfg.dataset} has already been used as a blind test set; a second use is refused"
+                f"{eval_dataset} has already been used as a blind test set; a second use is refused"
             )
 
     ckpt_sha = sha256_file(ckpt_path)
@@ -85,9 +110,10 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         rows.append(row)
 
     summary = summarize(rows)
-    out = Path(out_dir) if out_dir else run_dir / f"eval_{split}"
+    tag = f"{eval_dataset}_{split}" if cross else split
+    out = Path(out_dir) if out_dir else run_dir / f"eval_{tag}"
     out.mkdir(parents=True, exist_ok=True)
-    csv_path = out / f"per_image_{split}.csv"
+    csv_path = out / f"per_image_{tag}.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["image_id", "role"] + METRIC_KEYS, extrasaction="ignore")
         writer.writeheader()
@@ -98,7 +124,9 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         "run": run_dir.name,
         "checkpoint": ckpt_path.name,
         "checkpoint_sha256": ckpt_sha,
-        "dataset": cfg.dataset,
+        "dataset": eval_dataset,
+        "source_dataset": cfg.dataset,
+        "target_dataset": target_dataset,
         "split": split,
         "role": effective_role,
         "n_images": len(ids),
@@ -109,17 +137,18 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         "metrics": summary,
         "per_image_csv": str(csv_path),
     }
-    summary_path = out / f"summary_{split}.json"
+    summary_path = out / f"summary_{tag}.json"
     summary_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     entry = {
-        "kind": "evaluation", "dataset": cfg.dataset, "split": split, "role": effective_role,
+        "kind": "evaluation", "dataset": eval_dataset, "source_dataset": cfg.dataset,
+        "target_dataset": target_dataset, "split": split, "role": effective_role,
         "run": run_dir.name, "checkpoint": ckpt_path.name, "checkpoint_sha256": ckpt_sha,
         "config_hash": cfg.config_hash(), "split_hash": split_obj.hash(), "n_images": len(ids),
         "caliber": cfg.caliber.describe(),
         "per_image_csv": str(csv_path), "summary_json": str(summary_path),
     }
-    if effective_role == "blind" and force_blind and ledger.has_blind(cfg.dataset):
+    if effective_role == "blind" and force_blind and ledger.has_blind(eval_dataset):
         entry["overrode_blind_once"] = True
     ledger.append(entry)
     return result

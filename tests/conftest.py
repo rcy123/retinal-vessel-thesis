@@ -56,6 +56,32 @@ def make_synthetic_drive(root: Path, n_train: int = 6, n_test: int = 2, size: in
     return base
 
 
+def make_synthetic_hrf(root: Path, n: int = 3, size: int = 48, seed: int = 1) -> Path:
+    """HRF layout: every image is official test, and there is no FOV mask."""
+    rng = np.random.default_rng(seed)
+    base = Path(root) / "HRF"
+    for i in range(n):
+        stem = f"h{i + 1:02d}"
+        img, mask, _ = synth_sample(rng, size)
+        _write_rgb(base / "healthy" / f"{stem}.jpg", img)
+        _write_binary(base / "healthy_manualsegm" / f"{stem}.tif", mask)
+    return base
+
+
+def make_synthetic_chasedb1(root: Path, size: int = 48, seed: int = 2) -> Path:
+    """CHASEDB1 layout: subjects 01/02 develop, 11/12 are official test."""
+    rng = np.random.default_rng(seed)
+    base = Path(root) / "CHASEDB1"
+    for subject in ("01", "02", "11", "12"):
+        for eye in ("L", "R"):
+            sid = f"Image_{subject}{eye}"
+            img, mask, fov = synth_sample(rng, size)
+            _write_rgb(base / "images" / f"{sid}.jpg", img)
+            _write_binary(base / "1st_label" / f"{sid}_1stHO.png", mask)
+            _write_binary(base / "mask" / f"{sid}.png", fov)
+    return base
+
+
 def _deep_update(base: dict, over: dict) -> dict:
     out = copy.deepcopy(base)
     for key, value in over.items():

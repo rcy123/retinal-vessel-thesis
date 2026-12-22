@@ -93,6 +93,12 @@ udgw train --config configs/unet_drive_bce.json --device cuda --resume
 # 评测（产出 per_image_test.csv / summary_test.json / 写入 ledger）
 udgw eval --run runs/unet_drive_bce --checkpoint best --split test
 
+# 跨域评测：用 DRIVE 训练的权重评测另一数据集的官方测试集
+# 角色与 blind 守卫按【被评测的数据集】解析，输出目录带数据集名以免覆盖源域结果
+udgw eval --run runs/unet_drive_bce --checkpoint best --split test --target-dataset STARE
+udgw eval --run runs/unet_drive_bce --checkpoint best --split all  --target-dataset CHASEDB1
+# HRF 是 blind：跨域评测它同样受"只能用一次"约束（--target-dataset HRF）
+
 # 配对统计（第一份为参考）
 udgw stats --csv new=runs/a/eval_test/per_image_test.csv old=runs/b/eval_test/per_image_test.csv \
            --reference old --metrics f1,cl_dice,auc_roc --out stats.json
@@ -181,6 +187,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
   - `HRF` 为 `blind`——从未评测，只能使用一次（且不能用于验证/选点）；
   - 调用方不能通过 `--role` 给数据集"改名"（降级或升级都会被拒绝）。
 - **评测 ledger**（`protocol/evaluation_ledger.jsonl`，只追加）：每次评测追加一条记录，含 dataset、split、role、config_hash、split_hash、checkpoint sha256、逐图 CSV 路径。`blind` 数据集第二次评测直接抛 `BlindReuseError`（除非显式 `--force-blind`，且 ledger 会标记 `overrode_blind_once`）。
+- **跨域评测**（`--target-dataset`）：`dataset` 字段记录**被评测的数据集**，`source_dataset` 记录训练数据集。角色与 blind 守卫一律按被评测数据集解析——用 DRIVE 权重评测 HRF 会触发 HRF 的 blind 一次性约束，而不是 DRIVE 的 exploratory。`--split all` 仅在跨域时可用（覆盖目标集全部图像，含其开发分区）；跨域不支持 `--split val`。
 - **阈值固定 0.5**（`select.threshold`），不通过测试集调阈值。旧实验已验证在 4 图验证集上选阈值会掉点。
 
 ---
@@ -211,7 +218,7 @@ udgw stats --csv new=runs/oof_a.csv old=runs/oof_b.csv --reference old \
 ## 11. 测试与 CI
 
 ```bash
-pytest -q            # 82 个测试，CPU 上 < 10 s
+pytest -q            # 85 个测试，CPU 上 < 10 s
 ruff check src tests
 ```
 
@@ -243,7 +250,7 @@ GitHub Actions（`.github/workflows/ci.yml`）：`lint`（ruff）+ `test`（Pyth
 | 多种子 mean±SD | `stats.py` | 单次运行 + 逐图配对检验（Wilcoxon + Holm + bootstrap CI） |
 | `experiments/` 目录归档 | `runs/<name>/` + ledger | run 自描述、评测可审计 |
 
-尚未移植：UDGW/UDGR 模块与消融变体（通过 `model.params` 接入注册表即可）、HRF 端到端流程、TTA、多数据集联合训练。
+尚未移植：UDGW/UDGR 模块与消融变体（通过 `model.params` 接入注册表即可）、TTA、多数据集联合训练。HRF 端到端评测已可用（`--target-dataset HRF`，受 blind 一次性约束）。
 
 ---
 
