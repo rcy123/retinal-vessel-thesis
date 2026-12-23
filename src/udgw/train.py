@@ -329,7 +329,8 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
         t0 = time.time()
         coords = sampler.sample(cfg.train.patches_per_epoch, epoch_index)
         dataset = PatchDataset(images, masks, coords, cfg.patch.size,
-                               augment=cfg.patch.augment, seed=cfg.seed, epoch=epoch_index)
+                               augment=cfg.patch.augment, seed=cfg.seed, epoch=epoch_index,
+                               freq_aug=cfg.freq_aug)
         loader = DataLoader(dataset, batch_size=cfg.train.batch_size, shuffle=False,
                             num_workers=cfg.train.num_workers, drop_last=False)
         log = train_one_epoch(

@@ -2,7 +2,7 @@ import pytest
 import torch
 
 from udgw.config import LossConfig
-from udgw.losses import BCEDiceLoss, DiceLoss, build_criterion
+from udgw.losses import BCEDiceBandLoss, BCEDiceLoss, DiceLoss, HaarDetailLoss, build_criterion
 from udgw.models import UnknownModelError, available_models, build_model
 
 
@@ -113,3 +113,32 @@ def test_default_downsampling_is_unchanged():
 def test_unknown_downsampling_is_rejected():
     with pytest.raises(ValueError, match="unsupported down"):
         build_model("unet", {"base_channels": 4, "down": "avgpool"})
+
+
+# ------------------------------------ fine-band (Haar detail) loss of S3 arms
+def test_haar_detail_loss_is_zero_for_perfect_prediction():
+    target = (torch.rand(2, 1, 16, 16) > 0.7).float()
+    logits = torch.where(target > 0.5, 8.0, -8.0)
+    assert float(HaarDetailLoss()(logits, target)) < 1e-3
+
+
+def test_haar_detail_loss_positive_for_flat_prediction_and_differentiable():
+    target = torch.zeros(1, 1, 16, 16)
+    target[:, :, 7, 2:14] = 1.0  # a 1-px line: all of its energy is in the fine band
+    logits = torch.zeros(1, 1, 16, 16, requires_grad=True)
+    loss = HaarDetailLoss()(logits, target)
+    assert float(loss) > 0
+    loss.backward()
+    assert logits.grad is not None and torch.isfinite(logits.grad).all()
+    assert float(logits.grad.abs().sum()) > 0
+
+
+def test_build_criterion_bce_dice_band_and_weighting():
+    crit = build_criterion(LossConfig(name="bce_dice_band", dice_weight=1.0, band_weight=3.0))
+    assert isinstance(crit, BCEDiceBandLoss)
+    target = (torch.rand(2, 1, 16, 16) > 0.7).float()
+    logits = torch.randn(2, 1, 16, 16, requires_grad=True)
+    loss = crit(logits, target)
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert logits.grad is not None and torch.isfinite(logits.grad).all()

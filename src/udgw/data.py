@@ -412,11 +412,13 @@ class PatchDataset(Dataset):
     """Yields augmented (image [C,p,p] float32, mask [1,p,p] float32) pairs.
 
     Augmentation randomness is derived from (seed, epoch, index), so a run is
-    reproducible and a resumed run sees the same epoch stream.
+    reproducible and a resumed run sees the same epoch stream.  ``freq_aug``
+    (a :class:`udgw.config.FreqAugConfig`) optionally adds a high-pass boost
+    after the geometric augmentations.
     """
 
     def __init__(self, images: np.ndarray, masks: np.ndarray, coords: list[PatchCoord],
-                 patch_size: int, *, augment: bool, seed: int, epoch: int):
+                 patch_size: int, *, augment: bool, seed: int, epoch: int, freq_aug=None):
         self.images = images
         self.masks = masks
         self.coords = coords
@@ -424,6 +426,7 @@ class PatchDataset(Dataset):
         self.augment = bool(augment)
         self.seed = int(seed)
         self.epoch = int(epoch)
+        self.freq_aug = freq_aug
 
     def __len__(self) -> int:
         return len(self.coords)
@@ -434,8 +437,8 @@ class PatchDataset(Dataset):
         y, x = coord.y, coord.x
         image = self.images[coord.image_index, :, y:y + p, x:x + p].copy()
         mask = self.masks[coord.image_index, y:y + p, x:x + p].copy()
+        rng = np.random.default_rng([self.seed, self.epoch, index]) if self.augment else None
         if self.augment:
-            rng = np.random.default_rng([self.seed, self.epoch, index])
             turns = int(rng.integers(0, 4))
             if turns:
                 image = np.rot90(image, turns, axes=(1, 2))
@@ -446,6 +449,12 @@ class PatchDataset(Dataset):
             if rng.random() < 0.5:
                 image = image[:, ::-1, :]
                 mask = mask[::-1, :]
+            fa = self.freq_aug
+            if fa is not None and fa.mode == "hf_boost" and rng.random() < fa.probability:
+                alpha = float(rng.uniform(0.0, fa.alpha_max))
+                for c in range(image.shape[0]):
+                    low = cv2.GaussianBlur(image[c], (0, 0), float(fa.lp_sigma))
+                    image[c] = np.clip(image[c] + alpha * (image[c] - low), 0.0, 1.0)
         image = np.ascontiguousarray(image, dtype=np.float32)
         mask = np.ascontiguousarray(mask, dtype=np.float32)[None]
         return torch.from_numpy(image), torch.from_numpy(mask)

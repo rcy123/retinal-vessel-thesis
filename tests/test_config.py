@@ -158,3 +158,30 @@ def test_caliber_defaults_do_not_change_config_hash():
     assert changed.to_dict()["caliber"]["pixel_size_um"] == 6.7
     assert changed.config_hash() != cfg.config_hash()
     assert RunConfig.from_dict(changed.to_dict()).config_hash() == changed.config_hash()
+
+
+def test_freq_aug_and_band_loss_validation():
+    RunConfig.from_dict({"freq_aug": {"mode": "hf_boost", "probability": 0.5,
+                                      "lp_sigma": 2.0, "alpha_max": 1.0}}).validate()
+    for bad in ({"mode": "dwt"}, {"probability": 1.5}, {"lp_sigma": 0.0}, {"alpha_max": -1.0}):
+        with pytest.raises(ConfigError, match="freq_aug"):
+            RunConfig.from_dict({"freq_aug": bad}).validate()
+    RunConfig.from_dict({"loss": {"name": "bce_dice_band", "dice_weight": 1.0,
+                                  "band_weight": 3.0}}).validate()
+    with pytest.raises(ConfigError, match="band_weight"):
+        RunConfig.from_dict({"loss": {"name": "bce_dice_band"}}).validate()
+    with pytest.raises(ConfigError, match="band_weight"):
+        RunConfig.from_dict({"loss": {"name": "bce", "band_weight": -1.0}}).validate()
+
+
+def test_freq_aug_defaults_do_not_change_config_hash():
+    cfg = RunConfig()
+    assert "freq_aug" not in cfg.to_dict()
+    assert "band_weight" not in cfg.to_dict()["loss"]
+    changed = RunConfig.from_dict({"freq_aug": {"mode": "hf_boost"}})
+    assert changed.config_hash() != cfg.config_hash()
+    assert RunConfig.from_dict(changed.to_dict()).config_hash() == changed.config_hash()
+    band = RunConfig.from_dict({"loss": {"name": "bce_dice_band", "band_weight": 3.0}})
+    assert band.to_dict()["loss"]["band_weight"] == 3.0
+    assert RunConfig.from_dict(band.to_dict()).config_hash() == band.config_hash()
+

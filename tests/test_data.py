@@ -164,3 +164,23 @@ def test_preload_rejects_mixed_sizes(tmp_path):
     state = fit_preprocessor(index, ["a"])
     with pytest.raises(DataError, match="mixed sizes"):
         preload_arrays(index, ["a", "b"], state)
+
+
+def test_patch_dataset_hf_boost_is_deterministic_and_in_range():
+    from udgw.config import FreqAugConfig
+    from udgw.data import PatchCoord
+
+    rng = np.random.default_rng(0)
+    images = rng.random((2, 1, 32, 32)).astype(np.float32)
+    masks = np.zeros((2, 32, 32), np.uint8)
+    coords = [PatchCoord(0, 0, 0)] * 6
+    fa = FreqAugConfig(mode="hf_boost", probability=1.0, lp_sigma=1.5, alpha_max=1.0)
+    ds_a = PatchDataset(images, masks, coords, 16, augment=True, seed=0, epoch=0, freq_aug=fa)
+    ds_b = PatchDataset(images, masks, coords, 16, augment=True, seed=0, epoch=0, freq_aug=fa)
+    xa, _ = ds_a[3]
+    xb, _ = ds_b[3]
+    assert torch.equal(xa, xb)
+    assert float(xa.min()) >= 0.0 and float(xa.max()) <= 1.0
+    plain = PatchDataset(images, masks, coords, 16, augment=True, seed=0, epoch=0)
+    y, _ = plain[3]
+    assert not torch.equal(xa, y)

@@ -37,8 +37,10 @@ class ModelConfig:
 
 @dataclass
 class LossConfig:
-    name: str = "bce"  # "bce" | "dice" | "bce_dice"
+    name: str = "bce"  # "bce" | "dice" | "bce_dice" | "bce_dice_band"
     dice_weight: float = 1.0
+    # weight of the level-1 Haar detail residual loss (only for bce_dice_band)
+    band_weight: float = 0.0
 
 
 @dataclass
@@ -94,6 +96,23 @@ class PreprocessConfig:
 
 
 @dataclass
+class FreqAugConfig:
+    """Frequency-domain augmentation applied to training patches.
+
+    ``hf_boost``: with probability ``probability`` the patch is
+    ``clip(x + alpha * (x - lowpass(x)), 0, 1)`` with alpha drawn uniformly in
+    ``[0, alpha_max]``.  It emphasises the high-pass residual (fine vessels and
+    edges) without touching the low-frequency background.  Input to this stage
+    is the preprocessed image in [0, 1] (see ``apply_preprocessor``).
+    """
+
+    mode: str = "none"  # "none" | "hf_boost"
+    probability: float = 0.5
+    lp_sigma: float = 2.0
+    alpha_max: float = 1.0
+
+
+@dataclass
 class CaliberConfig:
     """Definition of the vessel-caliber layers used by the stratified metrics.
 
@@ -144,6 +163,7 @@ class RunConfig:
     protocol_dir: str | None = None  # defaults to $UDGW_PROTOCOL_DIR or <output_dir>/protocol
     split: SplitConfig = field(default_factory=SplitConfig)
     preprocess: PreprocessConfig = field(default_factory=PreprocessConfig)
+    freq_aug: FreqAugConfig = field(default_factory=FreqAugConfig)
     caliber: CaliberConfig = field(default_factory=CaliberConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     loss: LossConfig = field(default_factory=LossConfig)
@@ -182,6 +202,10 @@ class RunConfig:
             del out["split"]["n_folds"], out["split"]["fold"]
         if out["preprocess"] == dataclasses.asdict(PreprocessConfig()):
             del out["preprocess"]
+        if out["freq_aug"] == dataclasses.asdict(FreqAugConfig()):
+            del out["freq_aug"]
+        if out["loss"].get("band_weight") == 0.0:
+            del out["loss"]["band_weight"]
         if out["caliber"] == dataclasses.asdict(CaliberConfig()):
             del out["caliber"]
         return out
@@ -215,6 +239,15 @@ class RunConfig:
             raise ConfigError("preprocess.clahe_tile must be >= 1")
         if p.gamma <= 0:
             raise ConfigError("preprocess.gamma must be positive")
+        fa = self.freq_aug
+        if fa.mode not in ("none", "hf_boost"):
+            raise ConfigError("freq_aug.mode must be none or hf_boost")
+        if not 0.0 <= fa.probability <= 1.0:
+            raise ConfigError("freq_aug.probability must be in [0, 1]")
+        if fa.lp_sigma <= 0:
+            raise ConfigError("freq_aug.lp_sigma must be positive")
+        if fa.alpha_max < 0:
+            raise ConfigError("freq_aug.alpha_max must be non-negative")
         c = self.caliber
         if c.pixel_size_um is not None and c.pixel_size_um <= 0:
             raise ConfigError("caliber.pixel_size_um must be positive when set")
@@ -247,10 +280,14 @@ class RunConfig:
         inf = self.infer
         if inf.patch_size < 8 or inf.stride < 1 or inf.batch_size < 1:
             raise ConfigError("infer.patch_size/stride/batch_size must be positive")
-        if self.loss.name not in ("bce", "dice", "bce_dice"):
-            raise ConfigError("loss.name must be one of bce, dice, bce_dice")
+        if self.loss.name not in ("bce", "dice", "bce_dice", "bce_dice_band"):
+            raise ConfigError("loss.name must be one of bce, dice, bce_dice, bce_dice_band")
         if self.loss.dice_weight <= 0:
             raise ConfigError("loss.dice_weight must be positive")
+        if self.loss.band_weight < 0:
+            raise ConfigError("loss.band_weight must be non-negative")
+        if self.loss.name == "bce_dice_band" and self.loss.band_weight <= 0:
+            raise ConfigError("loss.band_weight must be positive for bce_dice_band")
         if self.optim.name not in ("adam", "adamw", "sgd"):
             raise ConfigError("optim.name must be one of adam, adamw, sgd")
         if self.optim.lr <= 0 or self.optim.weight_decay < 0 or self.optim.grad_clip < 0:
