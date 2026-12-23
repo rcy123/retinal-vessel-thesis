@@ -45,14 +45,66 @@ def _norm_layer(norm: str, channels: int) -> nn.Module:
     raise ValueError(f"unsupported norm {norm!r}")
 
 
-class Down(nn.Module):
-    def __init__(self, in_ch: int, out_ch: int, *, norm: str = "bn", dropout: float = 0.0):
+class BlurPool2d(nn.Module):
+    """Anti-aliased downsampling (Zhang, ICML 2019): binomial blur then subsample.
+
+    Fixed, no learnable parameters — so it isolates anti-aliasing from capacity.
+    """
+
+    def __init__(self, channels: int):
         super().__init__()
-        self.pool = nn.MaxPool2d(2)
+        k = torch.tensor([1.0, 2.0, 1.0])
+        kernel = torch.outer(k, k) / 16.0
+        self.register_buffer("kernel", kernel[None, None].repeat(channels, 1, 1, 1))
+        self.channels = channels
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = F.conv2d(x, self.kernel, padding=1, groups=self.channels)
+        return x[:, :, ::2, ::2]
+
+
+class HaarDWT2d(nn.Module):
+    """Orthonormal Haar DWT, keeping all four sub-bands (lossless).
+
+    Output has 4x the channels at half resolution.  Keeping only LL would be
+    numerically average pooling and would attenuate thin vessels — measured in
+    tools/downsample_diagnostic.py.
+    """
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.shape[-1] % 2 or x.shape[-2] % 2:
+            x = F.pad(x, (0, x.shape[-1] % 2, 0, x.shape[-2] % 2), mode="reflect")
+        a, b = x[:, :, 0::2, 0::2], x[:, :, 0::2, 1::2]
+        c, d = x[:, :, 1::2, 0::2], x[:, :, 1::2, 1::2]
+        ll = (a + b + c + d) * 0.5
+        lh = (a - b + c - d) * 0.5
+        hl = (a + b - c - d) * 0.5
+        hh = (a - b - c + d) * 0.5
+        return torch.cat([ll, lh, hl, hh], dim=1)
+
+
+class Down(nn.Module):
+    def __init__(self, in_ch: int, out_ch: int, *, norm: str = "bn", dropout: float = 0.0,
+                 down: str = "maxpool"):
+        super().__init__()
+        self.down = down
+        self.proj: nn.Module | None = None
+        if down == "maxpool":
+            self.pool: nn.Module = nn.MaxPool2d(2)
+        elif down == "blurpool":
+            self.pool = BlurPool2d(in_ch)
+        elif down == "dwt":
+            self.pool = HaarDWT2d()
+            self.proj = nn.Conv2d(4 * in_ch, in_ch, 1, bias=False)
+        else:
+            raise ValueError(f"unsupported down {down!r}")
         self.conv = DoubleConv(in_ch, out_ch, norm=norm, dropout=dropout)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.conv(self.pool(x))
+        x = self.pool(x)
+        if self.proj is not None:
+            x = self.proj(x)
+        return self.conv(x)
 
 
 class Up(nn.Module):
@@ -77,10 +129,13 @@ class UNet(nn.Module):
     """5-level U-Net; output is raw logits [N, out_channels, H, W]."""
 
     def __init__(self, in_channels: int = 3, out_channels: int = 1, *, base_channels: int = 64,
-                 dropout: float = 0.0, norm: str = "bn", up_mode: str = "deconv"):
+                 dropout: float = 0.0, norm: str = "bn", up_mode: str = "deconv",
+                 down: str = "maxpool"):
         super().__init__()
         if up_mode not in ("deconv", "bilinear"):
             raise ValueError(f"unsupported up_mode {up_mode!r}")
+        if down not in ("maxpool", "blurpool", "dwt"):
+            raise ValueError(f"unsupported down {down!r}")
         if base_channels < 1:
             raise ValueError("base_channels must be positive")
         if not 0.0 <= dropout < 1.0:
@@ -89,11 +144,12 @@ class UNet(nn.Module):
         bilinear = up_mode == "bilinear"
         factor = 2 if bilinear else 1
         kw = {"norm": norm, "dropout": dropout}
+        dkw = {**kw, "down": down}
         self.inc = DoubleConv(in_channels, c, **kw)
-        self.down1 = Down(c, 2 * c, **kw)
-        self.down2 = Down(2 * c, 4 * c, **kw)
-        self.down3 = Down(4 * c, 8 * c, **kw)
-        self.down4 = Down(8 * c, 16 * c // factor, **kw)
+        self.down1 = Down(c, 2 * c, **dkw)
+        self.down2 = Down(2 * c, 4 * c, **dkw)
+        self.down3 = Down(4 * c, 8 * c, **dkw)
+        self.down4 = Down(8 * c, 16 * c // factor, **dkw)
         self.up1 = Up(16 * c, 8 * c // factor, bilinear=bilinear, **kw)
         self.up2 = Up(8 * c, 4 * c // factor, bilinear=bilinear, **kw)
         self.up3 = Up(4 * c, 2 * c // factor, bilinear=bilinear, **kw)
@@ -113,7 +169,7 @@ class UNet(nn.Module):
         return self.outc(x)
 
 
-_ALLOWED_KEYS = ("in_channels", "out_channels", "base_channels", "dropout", "norm", "up_mode")
+_ALLOWED_KEYS = ("in_channels", "out_channels", "base_channels", "dropout", "norm", "up_mode", "down")
 
 
 @register("unet")

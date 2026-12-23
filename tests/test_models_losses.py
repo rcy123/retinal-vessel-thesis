@@ -42,3 +42,74 @@ def test_build_criterion_names():
     assert isinstance(build_criterion(LossConfig(name="bce")), torch.nn.BCEWithLogitsLoss)
     assert isinstance(build_criterion(LossConfig(name="dice")), DiceLoss)
     assert isinstance(build_criterion(LossConfig(name="bce_dice", dice_weight=0.5)), BCEDiceLoss)
+
+
+# --------------------------------------------- downsampling arms of the S2 ladder
+@pytest.mark.parametrize("down", ["maxpool", "blurpool", "dwt"])
+def test_downsampling_variants_keep_output_shape(down):
+    model = build_model("unet", {"base_channels": 4, "down": down})
+    x = torch.randn(2, 3, 32, 32)
+    assert model(x).shape == (2, 1, 32, 32)
+
+
+def test_blurpool_adds_no_learnable_parameters():
+    """Anti-aliasing must be isolable from capacity: the blur is fixed."""
+    base = build_model("unet", {"base_channels": 4, "down": "maxpool"})
+    blur = build_model("unet", {"base_channels": 4, "down": "blurpool"})
+    n_base = sum(p.numel() for p in base.parameters())
+    n_blur = sum(p.numel() for p in blur.parameters())
+    assert n_blur == n_base
+    # the blur kernel is a buffer, not a parameter
+    assert any("kernel" in name for name, _ in blur.named_buffers())
+
+
+def test_dwt_adds_projection_parameters_and_they_are_reported():
+    base = build_model("unet", {"base_channels": 4, "down": "maxpool"})
+    dwt = build_model("unet", {"base_channels": 4, "down": "dwt"})
+    n_base = sum(p.numel() for p in base.parameters())
+    n_dwt = sum(p.numel() for p in dwt.parameters())
+    assert n_dwt > n_base
+    # four 1x1 projections of 4C->C at C = 4, 8, 16, 32
+    assert n_dwt - n_base == sum(4 * c * c for c in (4, 8, 16, 32))
+
+
+def test_haar_dwt_is_lossless():
+    from udgw.models.unet import HaarDWT2d
+
+    x = torch.randn(2, 3, 16, 16, dtype=torch.float64)
+    bands = HaarDWT2d()(x)
+    assert bands.shape == (2, 12, 8, 8)
+    ll, lh, hl, hh = bands.chunk(4, dim=1)
+    out = torch.zeros_like(x)
+    for sub, pattern in ((ll, (1, 1, 1, 1)), (lh, (1, -1, 1, -1)),
+                         (hl, (1, 1, -1, -1)), (hh, (1, -1, -1, 1))):
+        s = sub * 0.5
+        out[:, :, 0::2, 0::2] += s * pattern[0]
+        out[:, :, 0::2, 1::2] += s * pattern[1]
+        out[:, :, 1::2, 0::2] += s * pattern[2]
+        out[:, :, 1::2, 1::2] += s * pattern[3]
+    assert torch.allclose(out, x, atol=1e-12)
+
+
+def test_dwt_handles_odd_spatial_sizes():
+    from udgw.models.unet import HaarDWT2d
+
+    x = torch.randn(1, 2, 15, 17)
+    assert HaarDWT2d()(x).shape == (1, 8, 8, 9)
+
+
+def test_default_downsampling_is_unchanged():
+    """Existing configs and checkpoints must keep their structure and weights."""
+    torch.manual_seed(0)
+    explicit = build_model("unet", {"base_channels": 4, "down": "maxpool"})
+    torch.manual_seed(0)
+    default = build_model("unet", {"base_channels": 4})
+    sd_a, sd_b = explicit.state_dict(), default.state_dict()
+    assert list(sd_a) == list(sd_b)
+    assert all(a.shape == b.shape for a, b in zip(sd_a.values(), sd_b.values()))
+    assert all(torch.equal(a, b) for a, b in zip(sd_a.values(), sd_b.values()))
+
+
+def test_unknown_downsampling_is_rejected():
+    with pytest.raises(ValueError, match="unsupported down"):
+        build_model("unet", {"base_channels": 4, "down": "avgpool"})
