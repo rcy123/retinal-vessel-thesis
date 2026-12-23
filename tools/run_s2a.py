@@ -57,7 +57,9 @@ def run_arm(arm: str, config_dir: Path, device: str, log_path: Path) -> dict:
             "last_auc": round(hist[-1]["macro_auc"], 5),
             "last_f1": round(hist[-1]["macro_f1"], 5),
             "last_cl_dice": round(hist[-1]["macro_cl_dice"], 5),
-            # overfitting signal: how far the last epoch is past the selected peak
+            # degradation from the selected peak, not the peak's position: a
+            # mid-run best with a flat tail is a plateau, not overfitting
+            "auc_gap_from_best": round(res["best"]["value"] - hist[-1]["macro_auc"], 5),
             "epochs_past_best": len(hist) - best_ep,
         })
         ev = evaluate_run(run_dir, checkpoint="best", split="val", device=device,
