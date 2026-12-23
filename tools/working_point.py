@@ -136,6 +136,11 @@ def build_markdown(results: dict, reference: str | None) -> str:
 
 
 def main(argv=None) -> int:
+    # Windows consoles default to GBK, which cannot encode the report's symbols
+    # and mojibakes Chinese; force UTF-8 so the report is readable everywhere.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--npz", nargs="+", required=True, help="label=path.npz")
     ap.add_argument("--reference", default=None)

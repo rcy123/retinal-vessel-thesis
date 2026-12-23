@@ -167,6 +167,9 @@ def render_paired(runs: dict, metrics: list[str], reference: str, note: str,
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("mode", choices=("summary", "paired"))
     ap.add_argument("--csv", nargs="+", required=True, help="label=path.csv or path.csv")
