@@ -26,6 +26,7 @@ def _cmd_eval(args) -> int:
         args.run, checkpoint=args.checkpoint, split=args.split, role=args.role,
         device=args.device, out_dir=args.out, protocol_dir=args.protocol_dir,
         force_blind=args.force_blind, target_dataset=args.target_dataset,
+        save_probs=args.save_probs,
     )
     keys = ("f1", "cl_dice", "auc_roc", "hd95")
     headline = {k: res["metrics"][k]["mean"] for k in keys if k in res["metrics"]}
@@ -163,6 +164,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=None)
     p.add_argument("--protocol-dir", default=None)
     p.add_argument("--force-blind", action="store_true")
+    p.add_argument("--save-probs", action="store_true",
+                   help="also write probability maps so working-point analysis can be redone offline")
     p.add_argument("--device", default=None)
     p.set_defaults(func=_cmd_eval)
 

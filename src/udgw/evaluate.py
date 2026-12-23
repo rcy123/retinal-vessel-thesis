@@ -6,6 +6,7 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
 
 from .config import RunConfig
@@ -35,7 +36,7 @@ def _checkpoint_path(run_dir: Path, checkpoint: str) -> Path:
 def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = "test",
                  role: str | None = None, device: str | None = None, out_dir: str | Path | None = None,
                  protocol_dir: str | Path | None = None, force_blind: bool = False,
-                 target_dataset: str | None = None) -> dict:
+                 target_dataset: str | None = None, save_probs: bool = False) -> dict:
     """Run sliding-window inference on the requested split and record the result.
 
     ``target_dataset`` evaluates the checkpoint on a *different* dataset's
@@ -98,6 +99,7 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
     model.eval()
 
     rows = []
+    kept: dict[str, list] = {"probs": [], "masks": [], "fovs": [], "image_ids": []}
     for sid in ids:
         sample = index.get(sid)
         image, mask, fov = load_eval_sample(sample, state)
@@ -108,6 +110,11 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         row = {"image_id": sid, "role": effective_role}
         row.update(evaluate_image(prob, mask, fov, cfg.select.threshold, **cfg.caliber.metric_kwargs()))
         rows.append(row)
+        if save_probs:
+            kept["probs"].append(prob.astype(np.float16))
+            kept["masks"].append(mask.astype(np.uint8))
+            kept["fovs"].append(fov.astype(np.uint8))
+            kept["image_ids"].append(sid)
 
     summary = summarize(rows)
     tag = f"{eval_dataset}_{split}" if cross else split
@@ -119,6 +126,15 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
+
+    probs_path = None
+    if save_probs:
+        # Probability maps are kept so the working-point analysis (PROTOCOL.md §6)
+        # can be redone at any threshold without re-running inference.
+        probs_path = out / f"probs_{tag}.npz"
+        np.savez_compressed(probs_path, probs=np.stack(kept["probs"]),
+                            masks=np.stack(kept["masks"]), fovs=np.stack(kept["fovs"]),
+                            image_ids=np.array(kept["image_ids"]))
 
     result = {
         "run": run_dir.name,
@@ -136,6 +152,7 @@ def evaluate_run(run_dir: str | Path, *, checkpoint: str = "best", split: str = 
         "split_hash": split_obj.hash(),
         "metrics": summary,
         "per_image_csv": str(csv_path),
+        "probs_npz": str(probs_path) if probs_path else None,
     }
     summary_path = out / f"summary_{tag}.json"
     summary_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
