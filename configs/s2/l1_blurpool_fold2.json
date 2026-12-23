@@ -44,8 +44,8 @@
     "warmup_updates": 0
   },
   "train": {
-    "epochs": 40,
-    "patches_per_epoch": 16000,
+    "epochs": 12,
+    "patches_per_epoch": 8000,
     "batch_size": 16,
     "grad_accum": 2,
     "amp": false,
@@ -53,7 +53,7 @@
     "early_stop_patience": 0,
     "ema_decay": 0.0,
     "deterministic": true,
-    "save_every": 40,
+    "save_every": 12,
     "init_from": null
   },
   "patch": {

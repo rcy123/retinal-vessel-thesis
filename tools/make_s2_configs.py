@@ -52,8 +52,8 @@ def base_config(arm: str, down: str, fold: int, epochs: int, patches: int, batch
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="configs/s2")
-    ap.add_argument("--epochs", type=int, default=40)
-    ap.add_argument("--patches", type=int, default=16000)
+    ap.add_argument("--epochs", type=int, default=12)
+    ap.add_argument("--patches", type=int, default=8000)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--accum", type=int, default=2)
     ap.add_argument("--base-channels", type=int, default=64)
