@@ -169,12 +169,63 @@ class SpectralBandFilter(nn.Module):
         return torch.fft.irfft2(spec * (1.0 + filt)[None], s=(h, w), norm="ortho")
 
 
+class DirectionalBandFilter(nn.Module):
+    """Learnable orientation x radial-frequency spectral filter (FFT, residual).
+
+    Unlike :class:`SpectralBandFilter` (radial only, isotropic), the response
+    here is a sum of ``n_bands`` radial Gaussian bands times ``n_orient``
+    angular lobes ``((1 + cos(2(theta - theta_k))) / 2) ** angular_power``,
+    with per-channel complex gains.  Tube-like (vessel) structures are
+    anisotropic, so orientation-selective bands can weight them differently
+    from isotropic background.  Starts as the identity (gains = 0) and is
+    size-agnostic (the radial/angular grid follows the actual feature shape).
+    """
+
+    def __init__(self, channels: int, n_bands: int = 6, n_orient: int = 4,
+                 angular_power: float = 2.0):
+        super().__init__()
+        if channels < 1 or n_bands < 1 or n_orient < 1:
+            raise ValueError("channels, n_bands and n_orient must be positive")
+        self.channels = int(channels)
+        self.n_bands = int(n_bands)
+        self.n_orient = int(n_orient)
+        self.angular_power = float(angular_power)
+        init = torch.linspace(0.05, 0.95, self.n_bands).clamp(1e-4, 1 - 1e-4)
+        self.center_logits = nn.Parameter(torch.logit(init))
+        self.log_widths = nn.Parameter(torch.full((self.n_bands,), math.log(0.12)))
+        n_bases = self.n_bands * self.n_orient
+        self.gain_real = nn.Parameter(torch.zeros(self.channels, n_bases))
+        self.gain_imag = nn.Parameter(torch.zeros(self.channels, n_bases))
+
+    def response(self, h: int, w: int, device, dtype) -> torch.Tensor:
+        fy = torch.fft.fftfreq(h, dtype=dtype, device=device)[:, None]
+        fx = torch.fft.rfftfreq(w, dtype=dtype, device=device)[None, :]
+        r = torch.sqrt(fy ** 2 + fx ** 2) * 2.0  # Nyquist == 1
+        theta = torch.atan2(fy, fx)  # (H, W2)
+        centres = torch.sigmoid(self.center_logits)
+        widths = torch.exp(self.log_widths).clamp_min(1e-3)
+        radial = torch.exp(-0.5 * ((r[None] - centres[:, None, None]) / widths[:, None, None]) ** 2)
+        # undirected orientation: lobes repeat every pi; theta_k over [0, pi)
+        theta_k = torch.arange(self.n_orient, dtype=dtype, device=device) * (math.pi / self.n_orient)
+        ang = ((1.0 + torch.cos(2.0 * (theta[None] - theta_k[:, None, None]))) * 0.5) ** self.angular_power
+        basis = (radial[:, None] * ang[None]).reshape(self.n_bands * self.n_orient, h, -1)
+        gain = torch.complex(self.gain_real, self.gain_imag)
+        return torch.einsum("ck,kij->cij", gain, basis.to(gain.dtype))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b, c, h, w = x.shape
+        spec = torch.fft.rfft2(x, norm="ortho")
+        filt = self.response(h, w, x.device, x.dtype)
+        return torch.fft.irfft2(spec * (1.0 + filt)[None], s=(h, w), norm="ortho")
+
+
 class UNet(nn.Module):
     """5-level U-Net; output is raw logits [N, out_channels, H, W]."""
 
     def __init__(self, in_channels: int = 3, out_channels: int = 1, *, base_channels: int = 64,
                  dropout: float = 0.0, norm: str = "bn", up_mode: str = "deconv",
-                 down: str = "maxpool", spectral_filter: str = "none", n_bands: int = 8):
+                 down: str = "maxpool", spectral_filter: str = "none", n_bands: int = 8,
+                 directional_filter: str = "none"):
         super().__init__()
         if up_mode not in ("deconv", "bilinear"):
             raise ValueError(f"unsupported up_mode {up_mode!r}")
@@ -182,6 +233,8 @@ class UNet(nn.Module):
             raise ValueError(f"unsupported down {down!r}")
         if spectral_filter not in ("none", "band"):
             raise ValueError(f"unsupported spectral_filter {spectral_filter!r}")
+        if directional_filter not in ("none", "x1", "x2"):
+            raise ValueError(f"unsupported directional_filter {directional_filter!r}")
         if base_channels < 1:
             raise ValueError("base_channels must be positive")
         if not 0.0 <= dropout < 1.0:
@@ -197,6 +250,8 @@ class UNet(nn.Module):
         self.down3 = Down(4 * c, 8 * c, **dkw)
         self.down4 = Down(8 * c, 16 * c // factor, **dkw)
         self.sf = SpectralBandFilter(16 * c // factor, n_bands) if spectral_filter == "band" else None
+        self.df_x1 = DirectionalBandFilter(c) if directional_filter == "x1" else None
+        self.df_x2 = DirectionalBandFilter(2 * c) if directional_filter == "x2" else None
         self.up1 = Up(16 * c, 8 * c // factor, bilinear=bilinear, **kw)
         self.up2 = Up(8 * c, 4 * c // factor, bilinear=bilinear, **kw)
         self.up3 = Up(4 * c, 2 * c // factor, bilinear=bilinear, **kw)
@@ -204,8 +259,11 @@ class UNet(nn.Module):
         self.outc = nn.Conv2d(c, out_channels, kernel_size=1)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # Encoder path is untouched; directional filters modulate skip features only.
         x1 = self.inc(x)
+        s1 = self.df_x1(x1) if self.df_x1 is not None else x1
         x2 = self.down1(x1)
+        s2 = self.df_x2(x2) if self.df_x2 is not None else x2
         x3 = self.down2(x2)
         x4 = self.down3(x3)
         x5 = self.down4(x4)
@@ -213,13 +271,13 @@ class UNet(nn.Module):
             x5 = self.sf(x5)
         x = self.up1(x5, x4)
         x = self.up2(x, x3)
-        x = self.up3(x, x2)
-        x = self.up4(x, x1)
+        x = self.up3(x, s2)
+        x = self.up4(x, s1)
         return self.outc(x)
 
 
 _ALLOWED_KEYS = ("in_channels", "out_channels", "base_channels", "dropout", "norm", "up_mode", "down",
-                 "spectral_filter", "n_bands")
+                 "spectral_filter", "n_bands", "directional_filter")
 
 
 @register("unet")

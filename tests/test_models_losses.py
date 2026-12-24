@@ -162,3 +162,24 @@ def test_unet_spectral_filter_adds_only_band_gains_and_keeps_shape():
     n_band = sum(p.numel() for p in band.parameters())
     assert n_band - n_base == 2 * 64 * 8 + 2 * 8  # bottleneck 16*4, default 8 bands
     assert list(build_model("unet", {"base_channels": 4, "in_channels": 1, "spectral_filter": "none"}).state_dict()) == list(base.state_dict())
+
+
+# ---------------- directional x radial spectral filter (S4a arm, full-res x1)
+def test_directional_band_filter_identity_and_param_count():
+    from udgw.models.unet import DirectionalBandFilter
+
+    df = DirectionalBandFilter(8, 6, 4, 2.0)
+    x = torch.randn(1, 8, 16, 16)
+    y = df(x)
+    assert y.shape == x.shape
+    assert torch.allclose(y, x, atol=1e-5)
+    assert sum(p.numel() for p in df.parameters()) == 2 * 8 * 24 + 2 * 6
+
+
+def test_unet_directional_filter_adds_expected_params_and_keeps_shape():
+    base = build_model("unet", {"base_channels": 4, "in_channels": 1})
+    d1 = build_model("unet", {"base_channels": 4, "in_channels": 1, "directional_filter": "x1"})
+    assert d1(torch.randn(1, 1, 32, 32)).shape == (1, 1, 32, 32)
+    n_base = sum(p.numel() for p in base.parameters())
+    n_d1 = sum(p.numel() for p in d1.parameters())
+    assert n_d1 - n_base == 2 * 4 * 24 + 2 * 6  # x1 channels = c = 4, bases = 6*4
