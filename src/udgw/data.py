@@ -16,6 +16,7 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
+from .fov import resolve_fov
 from .protocol import Sample
 
 
@@ -250,9 +251,7 @@ def fit_preprocessor(
     for sid in ids:
         sample = index.get(sid)
         rgb = load_rgb(sample.image)
-        fov = load_fov(sample.fov)
-        if fov is None:
-            fov = np.ones(rgb.shape[:2], dtype=bool)
+        fov = resolve_fov(rgb, load_fov(sample.fov))
         if fov.shape != rgb.shape[:2]:
             raise DataError(f"FOV shape mismatch for {sid}")
         channels = _select_channels(rgb, mode)
@@ -304,9 +303,7 @@ def load_eval_sample(sample: Sample, state: PreprocessState) -> tuple[np.ndarray
     """Read and preprocess one full image -> (image [C,H,W], mask [H,W], fov [H,W])."""
     rgb = load_rgb(sample.image)
     mask = load_mask(sample.mask)
-    fov = load_fov(sample.fov)
-    if fov is None:
-        fov = np.ones(mask.shape, dtype=bool)
+    fov = resolve_fov(rgb, load_fov(sample.fov))
     if rgb.shape[:2] != mask.shape or fov.shape != mask.shape:
         raise DataError(f"shape mismatch for {sample.id}: image {rgb.shape[:2]}, mask {mask.shape}, fov {fov.shape}")
     return apply_preprocessor(rgb, state), mask, fov
@@ -408,17 +405,43 @@ def preload_arrays(index: DatasetIndex, ids: list[str], state: PreprocessState,
     return images, masks
 
 
+def _scale_sample_window(full_img: np.ndarray, full_mask: np.ndarray, cy0: float, cx0: float,
+                         scale: float, p: int) -> tuple[np.ndarray, np.ndarray]:
+    """Sample a p x p output window centred at (cy0, cx0) with image scale ``scale``.
+
+    Output pixel (u, v) maps to source (cx0 + (u - (p-1)/2)/scale, cy0 + (v - (p-1)/2)/scale).
+    At ``scale == 1`` this is an exact identity crop of ``[y:y+p, x:x+p]``.
+    Image uses bilinear interpolation, label uses nearest-neighbour.
+    """
+    half = 0.5 * (p - 1)
+    inv = 1.0 / float(scale)
+    mat = np.array([[inv, 0.0, cx0 - half * inv], [0.0, inv, cy0 - half * inv]], dtype=np.float64)
+    flags = cv2.WARP_INVERSE_MAP
+    img_hwc = np.ascontiguousarray(full_img.transpose(1, 2, 0))
+    warped_img = cv2.warpAffine(img_hwc, mat, (p, p), flags=cv2.INTER_LINEAR | flags,
+                               borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+    warped_mask = cv2.warpAffine(full_mask.astype(np.uint8), mat, (p, p),
+                                 flags=cv2.INTER_NEAREST | flags,
+                                 borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    if warped_img.ndim == 2:
+        warped_img = warped_img[:, :, None]
+    out_img = np.ascontiguousarray(warped_img.transpose(2, 0, 1), dtype=np.float32)
+    return out_img, (warped_mask > 0).astype(np.uint8)
+
+
 class PatchDataset(Dataset):
     """Yields augmented (image [C,p,p] float32, mask [1,p,p] float32) pairs.
 
     Augmentation randomness is derived from (seed, epoch, index), so a run is
     reproducible and a resumed run sees the same epoch stream.  ``freq_aug``
     (a :class:`udgw.config.FreqAugConfig`) optionally adds a high-pass boost
-    after the geometric augmentations.
+    after the geometric augmentations.  ``scale_aug`` optionally resamples the
+    source window at scale ``s ~ Uniform(scale_min, scale_max)`` before flips.
     """
 
     def __init__(self, images: np.ndarray, masks: np.ndarray, coords: list[PatchCoord],
-                 patch_size: int, *, augment: bool, seed: int, epoch: int, freq_aug=None):
+                 patch_size: int, *, augment: bool, seed: int, epoch: int, freq_aug=None,
+                 scale_aug=None):
         self.images = images
         self.masks = masks
         self.coords = coords
@@ -427,6 +450,7 @@ class PatchDataset(Dataset):
         self.seed = int(seed)
         self.epoch = int(epoch)
         self.freq_aug = freq_aug
+        self.scale_aug = scale_aug
 
     def __len__(self) -> int:
         return len(self.coords)
@@ -439,6 +463,13 @@ class PatchDataset(Dataset):
         mask = self.masks[coord.image_index, y:y + p, x:x + p].copy()
         rng = np.random.default_rng([self.seed, self.epoch, index]) if self.augment else None
         if self.augment:
+            sa = self.scale_aug
+            if sa is not None and sa.mode == "uniform":
+                s = float(rng.uniform(float(sa.scale_min), float(sa.scale_max)))
+                image, mask = _scale_sample_window(
+                    self.images[coord.image_index], self.masks[coord.image_index],
+                    y + 0.5 * (p - 1), x + 0.5 * (p - 1), s, p,
+                )
             turns = int(rng.integers(0, 4))
             if turns:
                 image = np.rot90(image, turns, axes=(1, 2))

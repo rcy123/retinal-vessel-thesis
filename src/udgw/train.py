@@ -278,8 +278,11 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
     images, masks = preload_arrays(index, split.train_ids, state)
     fovs, train_masks = [], []
     for i, sid in enumerate(split.train_ids):
-        fov = load_fov(index.get(sid).fov)
-        fovs.append(np.ones(masks.shape[1:], dtype=bool) if fov is None else fov)
+        sample = index.get(sid)
+        from .data import load_rgb
+        rgb = load_rgb(sample.image)
+        from .fov import resolve_fov
+        fovs.append(resolve_fov(rgb, load_fov(sample.fov)))
         train_masks.append(masks[i] > 0)
     sampler = PatchSampler(fovs, train_masks, cfg.patch.size,
                            foreground_fraction=cfg.patch.foreground_fraction, seed=cfg.seed)

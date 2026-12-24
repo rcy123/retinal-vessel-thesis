@@ -115,6 +115,23 @@ class FreqAugConfig:
 
 
 @dataclass
+class ScaleAugConfig:
+    """Random isotropic spatial-scale augmentation on training patches.
+
+    ``uniform``: for each training patch independently draw an image scale factor
+    ``s ~ Uniform(scale_min, scale_max)`` around the patch centre; an output patch
+    of side ``P`` is sampled from a source window of side ``P/s`` of the full
+    preprocessed training image (bilinear image interpolation, nearest-neighbour
+    label interpolation).  ``s < 1`` zooms out (vessels become narrower in pixels,
+    simulating a smaller px/deg), ``s > 1`` zooms in.
+    """
+
+    mode: str = "none"  # "none" | "uniform"
+    scale_min: float = 0.3
+    scale_max: float = 1.6
+
+
+@dataclass
 class CaliberConfig:
     """Definition of the vessel-caliber layers used by the stratified metrics.
 
@@ -166,6 +183,7 @@ class RunConfig:
     split: SplitConfig = field(default_factory=SplitConfig)
     preprocess: PreprocessConfig = field(default_factory=PreprocessConfig)
     freq_aug: FreqAugConfig = field(default_factory=FreqAugConfig)
+    scale_aug: ScaleAugConfig = field(default_factory=ScaleAugConfig)
     caliber: CaliberConfig = field(default_factory=CaliberConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     loss: LossConfig = field(default_factory=LossConfig)
@@ -206,6 +224,8 @@ class RunConfig:
             del out["preprocess"]
         if out["freq_aug"] == dataclasses.asdict(FreqAugConfig()):
             del out["freq_aug"]
+        if out["scale_aug"] == dataclasses.asdict(ScaleAugConfig()):
+            del out["scale_aug"]
         if out["loss"].get("band_weight") == 0.0:
             del out["loss"]["band_weight"]
         if out["loss"].get("spec_weight") == 0.0:
@@ -252,6 +272,11 @@ class RunConfig:
             raise ConfigError("freq_aug.lp_sigma must be positive")
         if fa.alpha_max < 0:
             raise ConfigError("freq_aug.alpha_max must be non-negative")
+        sa = self.scale_aug
+        if sa.mode not in ("none", "uniform"):
+            raise ConfigError("scale_aug.mode must be none or uniform")
+        if not 0.05 <= sa.scale_min <= sa.scale_max <= 20.0:
+            raise ConfigError("scale_aug requires 0.05 <= scale_min <= scale_max <= 20")
         c = self.caliber
         if c.pixel_size_um is not None and c.pixel_size_um <= 0:
             raise ConfigError("caliber.pixel_size_um must be positive when set")
