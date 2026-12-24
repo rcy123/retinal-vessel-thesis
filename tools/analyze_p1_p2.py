@@ -283,13 +283,17 @@ def analyse_p2(p1: dict) -> dict:
     # in-domain OOF P2 vs L0
     l0_oof = np.load("runs/oof_probs_l0_maxpool.npz")
     p2_oof = np.load("runs/oof_probs_p2_scale_u03_16.npz")
-    l0_ids = [str(x) for x in l0_oof["image_ids"]]
-    p2_ids = [str(x) for x in p2_oof["image_ids"]]
-    assert l0_ids == p2_ids, "OOF image ids mismatch"
+    l0_ids = sorted(str(x) for x in l0_oof["image_ids"])
+
+    def aligned(z):
+        ids = [str(x) for x in z["image_ids"]]
+        assert set(ids) == set(l0_ids) and len(ids) == len(l0_ids), "OOF image id sets mismatch"
+        order = [ids.index(i) for i in l0_ids]
+        return z["probs"][order].astype(np.float32), z["masks"][order], z["fovs"][order]
+
     oof_in = {}
     for tag, z in (("L0", l0_oof), ("P2", p2_oof)):
-        probs = z["probs"].astype(np.float32)
-        m, f = z["masks"], z["fovs"]
+        probs, m, f = aligned(z)
         r05 = [_row_one(probs[i], m[i], f[i], 0.5, l0_ids[i], l0_ids[i]) for i in range(len(l0_ids))]
         tm = threshold_for_spec_fast(probs, m, f, 0.9728)
         rm = [_row_one(probs[i], m[i], f[i], tm, l0_ids[i], l0_ids[i]) for i in range(len(l0_ids))]
