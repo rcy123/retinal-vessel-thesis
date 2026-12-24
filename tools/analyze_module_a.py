@@ -299,7 +299,8 @@ def main() -> int:
                                               Path("runs/oof_p2_scale_u03_16.csv"), Path("runs/oof_probs_p2_scale_u03_16.npz"), "M1 vs B1(P2)")
 
         # Module B applied on M1 conditions (fixed pre-registered rules)
-        doc["module_b_on_m1"] = eval_module_b_on_m1(m1_root, Path("runs/s2a_l0_maxpool"), Path("runs/module_b_m1"))
+        doc["module_b_on_m1"] = {t: eval_module_b_on_m1(m1_root / t, Path("runs/s2a_l0_maxpool"), Path("runs/module_b_m1") / t)
+                                 for t in ("STARE", "CHASEDB1")}
 
         lines.append("## 3. 模块 A（M1：物理频率坐标条件化频带重标定，k 条件输入）")
         if "m1_oof_vs_b1" in doc:
