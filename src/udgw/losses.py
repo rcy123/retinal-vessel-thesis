@@ -84,7 +84,64 @@ def build_criterion(cfg: LossConfig) -> nn.Module:
         return BCEDiceLoss(cfg.dice_weight)
     if cfg.name == "bce_dice_band":
         return BCEDiceBandLoss(cfg.dice_weight, cfg.band_weight)
+    if cfg.name == "bce_dice_spec":
+        return BCEDiceSpecLoss(cfg.dice_weight, cfg.spec_weight)
     raise ValueError(f"unknown loss {cfg.name!r}")
 
 
-__all__ = ["DiceLoss", "BCEDiceLoss", "HaarDetailLoss", "BCEDiceBandLoss", "build_criterion"]
+__all__ = ["DiceLoss", "BCEDiceLoss", "HaarDetailLoss", "BCEDiceBandLoss", "BandSpecLoss", "BCEDiceSpecLoss", "build_criterion"]
+
+
+class BandSpecLoss(nn.Module):
+    """Band-normalized spectral magnitude loss (shift- and scale-invariant).
+
+    For each radial band b, computes
+        mean_{f in b} | |F(p)|_f - |F(y)|_f |  /  (mean_{f in b} |F(y)|_f + eps)
+    on the mean-removed, Hann-windowed probability map.  Operating on the
+    magnitude spectrum removes phase (position) sensitivity -- unlike spatial
+    detail L1, a 1-px shift is not double-penalised -- and dividing by the target
+    band magnitude equalises band weights and penalises overshoot and
+    undershoot symmetrically.  Radial edges r (Nyquist == 1, period = 2/r px):
+    (0, 0.125] = >16 px, (0.125, 0.25] = 8-16 px, (0.25, 0.5] = 4-8 px,
+    (0.5, 2] = <4 px (DC excluded).
+    """
+
+    EDGES = (0.0, 0.125, 0.25, 0.5, 2.0)
+
+    def __init__(self, eps: float = 1e-6):
+        super().__init__()
+        self.eps = float(eps)
+
+    def forward(self, logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        prob = torch.sigmoid(logits)
+        h, w = prob.shape[-2:]
+        p = prob - prob.mean(dim=(-2, -1), keepdim=True)
+        t = target - target.mean(dim=(-2, -1), keepdim=True)
+        win = torch.hann_window(h, device=p.device, dtype=p.dtype)[:, None] * torch.hann_window(
+            w, device=p.device, dtype=p.dtype
+        )[None, :]
+        mag_p = torch.abs(torch.fft.rfft2(p * win, norm="ortho"))
+        mag_t = torch.abs(torch.fft.rfft2(t * win, norm="ortho"))
+        fy = torch.fft.fftfreq(h, device=p.device, dtype=p.dtype)[:, None]
+        fx = torch.fft.rfftfreq(w, device=p.device, dtype=p.dtype)[None, :]
+        r = torch.sqrt(fy ** 2 + fx ** 2) * 2.0
+        terms = []
+        for lo, hi in zip(self.EDGES[:-1], self.EDGES[1:]):
+            mask = (r > lo) & (r <= hi)
+            denom = mag_t[:, 0][:, mask].mean(dim=1) + self.eps
+            num = (mag_p - mag_t).abs()[:, 0][:, mask].mean(dim=1)
+            terms.append(num / denom)
+        return torch.stack(terms, dim=1).mean(dim=1).mean()
+
+
+class BCEDiceSpecLoss(nn.Module):
+    """BCE + Dice + weighted band-normalized spectral magnitude loss."""
+
+    def __init__(self, dice_weight: float = 1.0, spec_weight: float = 1.0):
+        super().__init__()
+        self.base = BCEDiceLoss(dice_weight)
+        self.spec = BandSpecLoss()
+        self.spec_weight = float(spec_weight)
+
+    def forward(self, logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        return self.base(logits, target) + self.spec_weight * self.spec(logits, target)

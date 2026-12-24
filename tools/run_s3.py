@@ -33,7 +33,7 @@ from udgw.metrics import METRIC_KEYS  # noqa: E402
 from udgw.stats import merge_oof  # noqa: E402
 from udgw.train import fit  # noqa: E402
 
-ARMS = ("hf_aug", "band_loss", "spectral_band", "dirband_x1")
+ARMS = ("hf_aug", "band_loss", "spectral_band", "dirband_x1", "band_spec_loss")
 N_FOLDS = 5
 METRICS = ("f1", "cl_dice", "auc_roc", "hd95", "thin_recall", "thick_recall")
 
@@ -151,7 +151,7 @@ def main(argv=None) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     arms = ARMS if args.arm == "all" else (args.arm,)
     for arm in arms:
-        sub = {"spectral_band": "s3b", "dirband_x1": "s4"}.get(arm, "s3")
+        sub = {"spectral_band": "s3b", "dirband_x1": "s4", "band_spec_loss": "s4"}.get(arm, "s3")
         cdir = Path(args.config_dir) / sub
         run_arm(arm, cdir, args.device, log_path, folds=folds)
     emit(log_path, {"event": "sweep_done", "arms": list(arms), "folds": folds})

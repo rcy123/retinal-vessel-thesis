@@ -183,3 +183,22 @@ def test_unet_directional_filter_adds_expected_params_and_keeps_shape():
     n_base = sum(p.numel() for p in base.parameters())
     n_d1 = sum(p.numel() for p in d1.parameters())
     assert n_d1 - n_base == 2 * 4 * 24 + 2 * 6  # x1 channels = c = 4, bases = 6*4
+
+
+def test_band_spec_loss_is_shift_tolerant_scale_invariant_and_differentiable():
+    from udgw.losses import BandSpecLoss
+
+    loss = BandSpecLoss()
+    target = torch.zeros(1, 1, 32, 32)
+    target[:, :, 12:20, 4:8] = 1.0
+    # exact match -> ~0
+    logits = (target * 20 - 10).clone().requires_grad_(True)
+    assert float(loss(logits, target)) < 0.05
+    # pure translation by 4 px: phase changes, magnitude changes little
+    shifted = torch.roll(target, shifts=4, dims=2)
+    flat = torch.zeros_like(logits, requires_grad=True)
+    l_shift = float(loss(shifted * 20 - 10, target))
+    l_flat_t = loss(flat, target)
+    assert l_shift < 0.5 * float(l_flat_t)
+    l_flat_t.backward()
+    assert flat.grad is not None and torch.isfinite(flat.grad).all()

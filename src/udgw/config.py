@@ -37,10 +37,12 @@ class ModelConfig:
 
 @dataclass
 class LossConfig:
-    name: str = "bce"  # "bce" | "dice" | "bce_dice" | "bce_dice_band"
+    name: str = "bce"  # "bce" | "dice" | "bce_dice" | "bce_dice_band" | "bce_dice_spec"
     dice_weight: float = 1.0
     # weight of the level-1 Haar detail residual loss (only for bce_dice_band)
     band_weight: float = 0.0
+    # weight of the band-normalized spectral magnitude loss (only for bce_dice_spec)
+    spec_weight: float = 0.0
 
 
 @dataclass
@@ -206,6 +208,8 @@ class RunConfig:
             del out["freq_aug"]
         if out["loss"].get("band_weight") == 0.0:
             del out["loss"]["band_weight"]
+        if out["loss"].get("spec_weight") == 0.0:
+            del out["loss"]["spec_weight"]
         if out["caliber"] == dataclasses.asdict(CaliberConfig()):
             del out["caliber"]
         return out
@@ -280,14 +284,18 @@ class RunConfig:
         inf = self.infer
         if inf.patch_size < 8 or inf.stride < 1 or inf.batch_size < 1:
             raise ConfigError("infer.patch_size/stride/batch_size must be positive")
-        if self.loss.name not in ("bce", "dice", "bce_dice", "bce_dice_band"):
-            raise ConfigError("loss.name must be one of bce, dice, bce_dice, bce_dice_band")
+        if self.loss.name not in ("bce", "dice", "bce_dice", "bce_dice_band", "bce_dice_spec"):
+            raise ConfigError("loss.name must be one of bce, dice, bce_dice, bce_dice_band, bce_dice_spec")
         if self.loss.dice_weight <= 0:
             raise ConfigError("loss.dice_weight must be positive")
         if self.loss.band_weight < 0:
             raise ConfigError("loss.band_weight must be non-negative")
         if self.loss.name == "bce_dice_band" and self.loss.band_weight <= 0:
             raise ConfigError("loss.band_weight must be positive for bce_dice_band")
+        if self.loss.spec_weight < 0:
+            raise ConfigError("loss.spec_weight must be non-negative")
+        if self.loss.name == "bce_dice_spec" and self.loss.spec_weight <= 0:
+            raise ConfigError("loss.spec_weight must be positive for bce_dice_spec")
         if self.optim.name not in ("adam", "adamw", "sgd"):
             raise ConfigError("optim.name must be one of adam, adamw, sgd")
         if self.optim.lr <= 0 or self.optim.weight_decay < 0 or self.optim.grad_clip < 0:
