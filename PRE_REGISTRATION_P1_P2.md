@@ -77,3 +77,10 @@
 - 训练并行方式：5 个独立 fold 子进程在同一 3090 上并行（`parallel=5`，各自独立 CUDA context，`deterministic=True`，`PatchDataset` 随机流仅由 `(seed, epoch, index)` 决定）。有效 batch 仍为 `16×2=32`，FP32（`amp=false`），12 epoch × 8000 patch，`macro_auc` 原生验证集选点，全部与 L0 相同。
 - 跨环境版本差异披露：L0（P1 所用 checkpoint）在本地 RTX 4060 + torch `2.9.1+cu128` 下训练；P2 在服务器 RTX 3090 + torch `2.5.1+cu124` 下训练。二者均启用 `deterministic=True`、cudnn 默认 TF32 设置一致，但 cuDNN kernel 选择与算子浮点累加可能有微小跨平台差异。由于 **C3 比较是在同一服务器上对比 B3(P2@s_θ) 与 B1(P2@native)**（同环境配对），核心平凡对照结论不受跨机器版本差异影响；涉及与 L0(B0) 的直接比较时会用同一服务器上的 L0 复评（`runs/l0_server_check`）作硬件一致性子检查一并报告。
 - **HRF 盲测隔离加强**：服务器**未上传** HRF 数据（只上传了 DRIVE、STARE、CHASEDB1）。HRF 图像与 GT 仅保留在本地，且直到全部方法冻结后才在预注册下做一次评测。
+
+## 9. 执行偏差与更正记录（2026-12-24 22:12–22:20，任何 P2 评测指标产生前发现）
+
+- **发现的问题**：第一次在服务器启动的 P2（21:40–22:12）在训练约 32 分钟、任何 OOF 或跨域评测均未开始前，经代码审计发现 `src/udgw/train.py` 的 `fit()` 构造 `PatchDataset` 时漏写了 `scale_aug=cfg.scale_aug`（该参数在一次被用户中断的编辑回合中被回滚，后续只测了 `PatchDataset` 单体测试而未测 `fit()` 传参链路）。因此该次训练实际是未做尺度增广的普通 L0，配置中的 `scale_aug` 未生效。
+- **处置（零污染保证）**：在跨域评测阶段开始前强制终止全部训练进程与父脚本；**从未计算、保存或查看该次运行的任何 OOF/验证集/测试集评测指标**（监控只看 `train loss` / `val macro_auc` 序列，发现其形态与 L0 完全一致也是定位线索之一）。该次产物目录未删除，整体移至 `runs/_quarantine_invalid_p2_noscaleaug_20261224_2212/` 并附 `QUARANTINE_NOTE.json` 说明，不作任何分析用途。
+- **修复与防再发验证**：commit `4a0254c` 在 `fit()` 中补回 `scale_aug=cfg.scale_aug`（并接入可选 `k` 返回），新增端到端集成测试 `test_fit_actually_applies_scale_aug`：直接对 `fit()` 内部调用的 `_scale_sample_window` 做计数与数值区间断言，验证 `mode="uniform"` 时训练 patch 被真实缩放 `patches_per_epoch` 次、`mode="none"` 时 0 次。该测试与全量 131 个测试在本地和服务器均已通过。
+- **官方 P2 正式重跑**：服务器从零开始重跑 P2（全新 `runs/p2_scale_u03_16/fold_*` 目录，epoch 从 1 开始），配置 JSON 不变（`U(0.3, 1.6)`、12ep×8000、batch 16×2、FP32），紧接 P2 跨域锚点评测与同服务器 L0 锚点复评（`runs/l0_server_check`，用于硬件环境一致性核对）。
