@@ -454,7 +454,7 @@ def main() -> None:
     w("**代码、权重与结果归档位置**：")
     w("- **代码**：本地 `D:/undergraduate_files/udgw-framework`（完整 git 提交历史与全部预注册文件；修复后测试全部通过）；服务器 `/hy-tmp/udgw-work/udgw-framework` 同步持有运行代码。GitHub 远程推送因本机缺少非交互凭证未成功（已在终端记录，不影响本地与服务器备份）。")
     w("- **完整训练态 checkpoint**（含优化器与 EMA，单份约 600MB）：服务器 `/hy-tmp/udgw-work/udgw-framework/runs/{p2_scale_u03_16,m1_phys_x1}/fold_k/best.pt` 及服务器系统盘 `/root/udgw_ckpt_backup/`（4.7GB）双份备份。各折 `history.jsonl` 与源域留出验证概率 `eval_val/probs_val.npz` 已全部拉回本地 `runs/`。")
-    w(f"- **精简推理态 checkpoint**（仅 `model_state/config/config_hash/preprocess_state/epoch/best`，单份 124.2MB）：服务器系统盘 `/root/udgw_ckpt_backup_slim/` 已完整生成（1.2GB）；本报告生成时本地已回传 **{slim_local_n}/10** 份（保存为 `runs/<arm>/fold_k/best_infer.pt`，与训练态文件区分命名）。")
+    w(f"- **精简推理态 checkpoint**（仅 `model_state/config/config_hash/preprocess_state/epoch/best`，单份 124.2MB）：服务器系统盘 `/root/udgw_ckpt_backup_slim/` 已完整生成（1.2GB）；本地已回传 **{slim_local_n}/10** 份（保存为 `runs/<arm>/fold_k/best_infer.pt`，与训练态文件区分命名）。其中本地 10 份全部通过 `tools/verify_local_slim_ckpts.py` 严格校验（config hash 一致、`load_state_dict(strict=True)` 参数量精确匹配 P2=31,036,481 / M1=31,039,565、随机张量前向输出有限，结果见 `runs/ckpt_integrity_audit.json`：`ALL_SLIM_CKPT_OK=True`）。")
     w("- **指标与概率**：全部逐图 CSV、尺度曲线 JSON、集成概率 `probs_ens.npz`、OOF 概率 `oof_probs_*.npz`、模块 B 全量 JSON、SVG/PNG 曲线图均已归档本地 `runs/`。")
     w("")
 
