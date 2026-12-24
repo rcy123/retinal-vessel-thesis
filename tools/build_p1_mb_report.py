@@ -85,7 +85,7 @@ def main() -> int:
         d = p1["datasets"][t]
         L.append(f"### 2.{1 if t=='STARE' else 2} {label} 锚点结果")
         L.append("")
-        L.append("| 尺度设置 | s | F1@0.5 | clDice@0.5 | thin@0.5 | AUC@mspec不变 | 匹配阈值 t_m | F1(mspec) | clDice(mspec) | thin(mspec) |")
+        L.append("| 尺度设置 | s | F1@0.5 | clDice@0.5 | thin@0.5 | AUC（阈值无关） | 匹配阈值 t_m | F1(mspec) | clDice(mspec) | thin(mspec) |")
         L.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for k, v in d["anchor_table"].items():
             name, sv = k.split("@s=")
