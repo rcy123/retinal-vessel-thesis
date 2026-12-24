@@ -9,6 +9,7 @@ and in the run directory, and a run with the same seed is reproducible.
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import math
 import os
@@ -105,7 +106,8 @@ class ModelEMA:
 
 # ---------------------------------------------------------------- train epoch
 def train_one_epoch(model, loader, criterion, optimizer, scaler, device, *, grad_accum, grad_clip,
-                    scheduler=None, scheduler_per_update: bool = False, ema: ModelEMA | None = None) -> dict:
+                    scheduler=None, scheduler_per_update: bool = False, ema: ModelEMA | None = None,
+                    model_accepts_k: bool = False) -> dict:
     model.train()
     total_loss = 0.0
     seen = 0
@@ -113,11 +115,13 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, *, grad
     updates = 0
     optimizer.zero_grad(set_to_none=True)
     use_amp = scaler is not None and scaler.is_enabled()
-    for images, masks in loader:
+    for batch in loader:
+        images, masks = batch[0], batch[1]
         images = images.to(device, non_blocking=True)
         masks = masks.to(device, non_blocking=True)
+        k = batch[2].to(device, non_blocking=True) if (model_accepts_k and len(batch) > 2) else None
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
-            logits = model(images)
+            logits = model(images, k=k) if model_accepts_k else model(images)
             loss = criterion(logits, masks)
         scaled = loss / grad_accum
         if use_amp:
@@ -288,6 +292,7 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
                            foreground_fraction=cfg.patch.foreground_fraction, seed=cfg.seed)
 
     model = build_model(cfg.model.name, cfg.model.params).to(dev)
+    model_accepts_k = "k" in inspect.signature(model.forward).parameters
     if cfg.train.init_from:
         init = load_checkpoint(cfg.train.init_from)
         sd = init.get("model_state", init)
@@ -333,13 +338,15 @@ def fit(cfg: RunConfig, *, run_dir: str | Path | None = None, resume: bool = Fal
         coords = sampler.sample(cfg.train.patches_per_epoch, epoch_index)
         dataset = PatchDataset(images, masks, coords, cfg.patch.size,
                                augment=cfg.patch.augment, seed=cfg.seed, epoch=epoch_index,
-                               freq_aug=cfg.freq_aug)
+                               freq_aug=cfg.freq_aug, scale_aug=cfg.scale_aug,
+                               return_scale_k=model_accepts_k)
         loader = DataLoader(dataset, batch_size=cfg.train.batch_size, shuffle=False,
                             num_workers=cfg.train.num_workers, drop_last=False)
         log = train_one_epoch(
             model, loader, criterion, optimizer, scaler, dev,
             grad_accum=cfg.train.grad_accum, grad_clip=cfg.optim.grad_clip,
             scheduler=scheduler, scheduler_per_update=scheduler_per_update, ema=ema,
+            model_accepts_k=model_accepts_k,
         )
         if scheduler is not None and not scheduler_per_update:
             scheduler.step()

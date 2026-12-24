@@ -25,7 +25,8 @@ def _tile_coords(ph: int, pw: int, patch: int, stride: int) -> list[tuple[int, i
 
 @torch.no_grad()
 def sliding_window_predict(model: torch.nn.Module, image, *, patch_size: int = 128, stride: int = 64,
-                           device="cpu", batch_size: int = 16, amp: bool = False) -> np.ndarray:
+                           device="cpu", batch_size: int = 16, amp: bool = False,
+                           k_value: float | None = None) -> np.ndarray:
     """Predict a probability map for one full image.
 
     ``image`` is a float32 array [C, H, W] (already preprocessed).  Overlapping
@@ -50,7 +51,11 @@ def sliding_window_predict(model: torch.nn.Module, image, *, patch_size: int = 1
         batch = np.stack([padded[:, y:y + patch_size, x:x + patch_size] for y, x in chunk]).astype(np.float32)
         tensor = torch.from_numpy(batch).to(dev)
         with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=use_amp):
-            logits = model(tensor)
+            if k_value is not None:
+                k_t = torch.full((tensor.shape[0],), float(k_value), device=tensor.device, dtype=torch.float32)
+                logits = model(tensor, k=k_t)
+            else:
+                logits = model(tensor)
         if isinstance(logits, (list, tuple)):
             logits = logits[0]
         logits = logits.float().cpu().numpy()[:, 0]

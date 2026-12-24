@@ -441,7 +441,7 @@ class PatchDataset(Dataset):
 
     def __init__(self, images: np.ndarray, masks: np.ndarray, coords: list[PatchCoord],
                  patch_size: int, *, augment: bool, seed: int, epoch: int, freq_aug=None,
-                 scale_aug=None):
+                 scale_aug=None, return_scale_k: bool = False):
         self.images = images
         self.masks = masks
         self.coords = coords
@@ -451,6 +451,7 @@ class PatchDataset(Dataset):
         self.epoch = int(epoch)
         self.freq_aug = freq_aug
         self.scale_aug = scale_aug
+        self.return_scale_k = bool(return_scale_k)
 
     def __len__(self) -> int:
         return len(self.coords)
@@ -462,10 +463,12 @@ class PatchDataset(Dataset):
         image = self.images[coord.image_index, :, y:y + p, x:x + p].copy()
         mask = self.masks[coord.image_index, y:y + p, x:x + p].copy()
         rng = np.random.default_rng([self.seed, self.epoch, index]) if self.augment else None
+        s_eff = 1.0
         if self.augment:
             sa = self.scale_aug
             if sa is not None and sa.mode == "uniform":
                 s = float(rng.uniform(float(sa.scale_min), float(sa.scale_max)))
+                s_eff = s
                 image, mask = _scale_sample_window(
                     self.images[coord.image_index], self.masks[coord.image_index],
                     y + 0.5 * (p - 1), x + 0.5 * (p - 1), s, p,
@@ -488,4 +491,6 @@ class PatchDataset(Dataset):
                     image[c] = np.clip(image[c] + alpha * (image[c] - low), 0.0, 1.0)
         image = np.ascontiguousarray(image, dtype=np.float32)
         mask = np.ascontiguousarray(mask, dtype=np.float32)[None]
+        if self.return_scale_k:
+            return torch.from_numpy(image), torch.from_numpy(mask), torch.tensor(s_eff, dtype=torch.float32)
         return torch.from_numpy(image), torch.from_numpy(mask)
