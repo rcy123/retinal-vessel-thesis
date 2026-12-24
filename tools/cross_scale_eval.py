@@ -119,7 +119,7 @@ def build_scale_plan(target: str, mode: str, audit: dict) -> list[dict]:
     s_th = round(float(info["s_align_official_basis"]), 4)
     s_opt = round(float(info["s_align_optical_basis"]), 4)
     s_fov = round(float(info["s_fov_diam_to_drive"]), 4)
-    ppd0 = float(info["ppd_official_basis"] if target != "HRF" else info["ppd_optical_basis"])
+    ppd0 = float(audit["angular_scale"]["DRIVE"]["ppd_official_basis"])
     d_off = float(info["official_diam_px"])
     anchors = [
         (1.0, "native"),
@@ -155,9 +155,10 @@ def build_scale_plan(target: str, mode: str, audit: dict) -> list[dict]:
     return out
 
 
-def run_arm(arm: str, source_root: Path, mode: str, out_root: Path, device: str, audit: dict) -> None:
+def run_arm(arm: str, source_root: Path, mode: str, out_root: Path, device: str, audit: dict,
+            extra_scales: list[float] | None = None, targets_csv: str = "STARE,CHASEDB1") -> None:
     out_root.mkdir(parents=True, exist_ok=True)
-    targets = ["STARE", "CHASEDB1"]
+    targets = [t.strip() for t in targets_csv.split(",") if t.strip()]
     dev = torch.device(device)
 
     # verify all 5 fold checkpoints share model arch, record hashes
@@ -212,6 +213,9 @@ def run_arm(arm: str, source_root: Path, mode: str, out_root: Path, device: str,
             subj_order = sorted(set(subjs))
 
             plan = build_scale_plan(target, mode, audit)
+            if extra_scales:
+                plan = [{"s": round(float(x), 4), "labels": ["theta_sens_exact"]}
+                        for x in sorted({round(float(v), 4) for v in extra_scales})]
             rows_summary = []
             t_target_start = time.time()
             for item in plan:
@@ -311,6 +315,17 @@ def run_arm(arm: str, source_root: Path, mode: str, out_root: Path, device: str,
                                      **{f"mspec_{k}": m[k] for k in KEYS},
                                      "mspec_t": round(t_m, 6)})
 
+            # merge with any existing scale directories so partial runs never shrink summary_scales.csv
+            all_rows = {float(r["s"]): r for r in rows_summary}
+            for mpath in sorted(tdir.glob("s_*/metrics.json")):
+                sv = round(float(json.loads(mpath.read_text(encoding="utf-8"))["s"]), 4)
+                if sv not in all_rows:
+                    doc = json.loads(mpath.read_text(encoding="utf-8"))
+                    all_rows[sv] = {"s": sv, "labels": ",".join(doc.get("labels", [])),
+                                    **{f"t05_{k}": doc["at_0.5"][k] for k in KEYS},
+                                    **{f"mspec_{k}": doc["matched_spec"][k] for k in KEYS},
+                                    "mspec_t": doc["mspec_threshold"]}
+            rows_summary = [all_rows[k] for k in sorted(all_rows)]
             with open(tdir / "summary_scales.csv", "w", newline="", encoding="utf-8") as fh:
                 writer = csv.DictWriter(fh, fieldnames=list(rows_summary[0].keys()))
                 writer.writeheader()
@@ -339,12 +354,16 @@ def main(argv=None) -> int:
     ap.add_argument("--source-root", default=None)
     ap.add_argument("--out-root", required=True)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--extra-scales", default=None, help="comma-separated exact scale values (overrides plan)")
+    ap.add_argument("--targets", default="STARE,CHASEDB1")
     args = ap.parse_args(argv)
     src = Path(args.source_root) if args.source_root else Path(
         "runs/s2a_l0_maxpool" if args.arm == "L0" else "runs/p2_scale_u03_16"
     )
     audit = json.loads(Path("runs/p0_fov_audit/summary.json").read_text(encoding="utf-8"))
-    run_arm(args.arm, src, args.mode, Path(args.out_root), args.device, audit)
+    extra = [float(x) for x in args.extra_scales.split(",")] if args.extra_scales else None
+    run_arm(args.arm, src, args.mode, Path(args.out_root), args.device, audit,
+            extra_scales=extra, targets_csv=args.targets)
     return 0
 
 
