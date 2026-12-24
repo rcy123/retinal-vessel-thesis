@@ -290,6 +290,10 @@ def run_arm(arm: str, source_root: Path, mode: str, out_root: Path, device: str,
                 np.savez_compressed(sdir / "probs_ens.npz", probs=ens.astype(np.float16),
                                     masks=masks_arr, fovs=fovs_arr, image_ids=np.array(sids),
                                     subjects=np.array(subjs))
+                if set(item["labels"]) & {"s_theta", "s_theta_optical", "s_fov_diam"} or s == 1.0:
+                    np.savez_compressed(sdir / "probs_folds.npz", fold_probs=np.stack(fold_probs).astype(np.float16),
+                                        masks=masks_arr, fovs=fovs_arr, image_ids=np.array(sids),
+                                        subjects=np.array(subjs))
 
                 doc = {
                     "arm": arm, "target": target, "s": s, "labels": item["labels"],

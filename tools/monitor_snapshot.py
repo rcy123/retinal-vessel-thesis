@@ -52,26 +52,23 @@ print(json.dumps(snap))
 def main() -> int:
     now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     snap: dict = {"ts": now}
-    try:
-        out = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=memory.used,utilization.gpu,power.draw,temperature.gpu",
-             "--format=csv,noheader,nounits"], text=True, timeout=10,
-        )
-        v = [float(x.strip()) for x in out.strip().splitlines()[0].split(",")]
-        snap["local_gpu"] = {"mem_used_mib": v[0], "util_pct": v[1], "power_w": v[2], "temp_c": v[3]}
-    except Exception as e:
-        snap["local_gpu_error"] = str(e)
+    for nv in ("C:/Windows/System32/nvidia-smi.exe", "nvidia-smi"):
+        try:
+            out = subprocess.check_output(
+                [nv, "--query-gpu=memory.used,utilization.gpu,power.draw,temperature.gpu",
+                 "--format=csv,noheader,nounits"], text=True, timeout=10,
+            )
+            v = [float(x.strip()) for x in out.strip().splitlines()[0].split(",")]
+            snap["local_gpu"] = {"mem_used_mib": v[0], "util_pct": v[1], "power_w": v[2], "temp_c": v[3]}
+            break
+        except Exception as e:
+            snap["local_gpu_error"] = str(e)
 
     pipe_log = ROOT / "runs/p1_p2_pipeline.log"
     if pipe_log.exists():
         snap["local_pipeline_lines"] = pipe_log.read_text(encoding="utf-8", errors="ignore").splitlines()[-4:]
     flag = ROOT / "runs/local_p2_preempted_for_3090.json"
     snap["local_p2_preempted"] = flag.exists()
-
-    try:
-        r = subprocess.run(SSH + [f"{ROOT}/../udgw-framework/.venv/Scripts/python.exe -c 'pass' || true"], capture_output=True, timeout=5)
-    except Exception:
-        pass
     try:
         r = subprocess.run(SSH + ["/hy-tmp/udgw-work/venv/bin/python -"], input=REMOTE_PY,
                            capture_output=True, text=True, timeout=30)
