@@ -142,3 +142,23 @@ def test_build_criterion_bce_dice_band_and_weighting():
     assert torch.isfinite(loss)
     loss.backward()
     assert logits.grad is not None and torch.isfinite(logits.grad).all()
+
+
+# --------------------------- learnable spectral band filter (S3b arm)
+def test_spectral_band_filter_identity_at_init_and_param_count():
+    from udgw.models.unet import SpectralBandFilter
+
+    sf = SpectralBandFilter(16, 4)
+    x = torch.randn(2, 16, 8, 8)
+    assert torch.allclose(sf(x), x, atol=1e-5)
+    assert sum(p.numel() for p in sf.parameters()) == 2 * 16 * 4 + 2 * 4
+
+
+def test_unet_spectral_filter_adds_only_band_gains_and_keeps_shape():
+    base = build_model("unet", {"base_channels": 4, "in_channels": 1})
+    band = build_model("unet", {"base_channels": 4, "in_channels": 1, "spectral_filter": "band"})
+    assert band(torch.randn(1, 1, 32, 32)).shape == (1, 1, 32, 32)
+    n_base = sum(p.numel() for p in base.parameters())
+    n_band = sum(p.numel() for p in band.parameters())
+    assert n_band - n_base == 2 * 64 * 8 + 2 * 8  # bottleneck 16*4, default 8 bands
+    assert list(build_model("unet", {"base_channels": 4, "in_channels": 1, "spectral_filter": "none"}).state_dict()) == list(base.state_dict())

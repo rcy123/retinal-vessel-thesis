@@ -33,7 +33,7 @@ from udgw.metrics import METRIC_KEYS  # noqa: E402
 from udgw.stats import merge_oof  # noqa: E402
 from udgw.train import fit  # noqa: E402
 
-ARMS = ("hf_aug", "band_loss")
+ARMS = ("hf_aug", "band_loss", "spectral_band")
 N_FOLDS = 5
 METRICS = ("f1", "cl_dice", "auc_roc", "hd95", "thin_recall", "thick_recall")
 
@@ -140,7 +140,7 @@ def run_arm(arm: str, config_dir: Path, device: str, log_path: Path,
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True, choices=(*ARMS, "all"))
-    ap.add_argument("--config-dir", default="configs/s3")
+    ap.add_argument("--config-dir", default="configs")  # <dir>/<arm>_fold<k>.json
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--log", default="runs/s3a_progress.jsonl")
     ap.add_argument("--folds", default="0,1,2,3,4")

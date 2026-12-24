@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -125,17 +127,61 @@ class Up(nn.Module):
         return self.conv(torch.cat([x2, x1], dim=1))
 
 
+class SpectralBandFilter(nn.Module):
+    """Learnable global spectral filter applied at the bottleneck (FFT).
+
+    The response is a sum of K Gaussian radial bands with per-channel complex
+    gains: ``1 + sum_k g_{c,k} exp(-(r - mu_k)^2 / (2 sigma_k^2))`` where
+    ``r`` is the radial frequency in units of Nyquist.  Centres/widths are
+    shared across channels, gains are per channel, so the block adds only
+    ``2*C*K + 2K`` parameters.  It starts as the identity (gains = 0) and is
+    size-agnostic: the radial grid is rebuilt from the actual feature shape.
+    Global multiplicative modulation in the Fourier domain is a circular
+    convolution with a learned kernel, i.e. an explicitly global operator.
+    """
+
+    def __init__(self, channels: int, n_bands: int = 8):
+        super().__init__()
+        if channels < 1 or n_bands < 1:
+            raise ValueError("channels and n_bands must be positive")
+        self.channels = int(channels)
+        self.n_bands = int(n_bands)
+        init = torch.linspace(0.05, 0.95, self.n_bands).clamp(1e-4, 1 - 1e-4)
+        self.center_logits = nn.Parameter(torch.logit(init))
+        self.log_widths = nn.Parameter(torch.full((self.n_bands,), math.log(0.12)))
+        self.gain_real = nn.Parameter(torch.zeros(self.channels, self.n_bands))
+        self.gain_imag = nn.Parameter(torch.zeros(self.channels, self.n_bands))
+
+    def response(self, h: int, w: int, device, dtype) -> torch.Tensor:
+        fy = torch.fft.fftfreq(h, dtype=dtype, device=device)[:, None]
+        fx = torch.fft.rfftfreq(w, dtype=dtype, device=device)[None, :]
+        r = torch.sqrt(fy ** 2 + fx ** 2) * 2.0  # Nyquist == 1
+        centres = torch.sigmoid(self.center_logits)
+        widths = torch.exp(self.log_widths).clamp_min(1e-3)
+        basis = torch.exp(-0.5 * ((r[None] - centres[:, None, None]) / widths[:, None, None]) ** 2)
+        gain = torch.complex(self.gain_real, self.gain_imag)
+        return torch.einsum("ck,kij->cij", gain, basis.to(gain.dtype))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b, c, h, w = x.shape
+        spec = torch.fft.rfft2(x, norm="ortho")
+        filt = self.response(h, w, x.device, x.dtype)
+        return torch.fft.irfft2(spec * (1.0 + filt)[None], s=(h, w), norm="ortho")
+
+
 class UNet(nn.Module):
     """5-level U-Net; output is raw logits [N, out_channels, H, W]."""
 
     def __init__(self, in_channels: int = 3, out_channels: int = 1, *, base_channels: int = 64,
                  dropout: float = 0.0, norm: str = "bn", up_mode: str = "deconv",
-                 down: str = "maxpool"):
+                 down: str = "maxpool", spectral_filter: str = "none", n_bands: int = 8):
         super().__init__()
         if up_mode not in ("deconv", "bilinear"):
             raise ValueError(f"unsupported up_mode {up_mode!r}")
         if down not in ("maxpool", "blurpool", "dwt"):
             raise ValueError(f"unsupported down {down!r}")
+        if spectral_filter not in ("none", "band"):
+            raise ValueError(f"unsupported spectral_filter {spectral_filter!r}")
         if base_channels < 1:
             raise ValueError("base_channels must be positive")
         if not 0.0 <= dropout < 1.0:
@@ -150,6 +196,7 @@ class UNet(nn.Module):
         self.down2 = Down(2 * c, 4 * c, **dkw)
         self.down3 = Down(4 * c, 8 * c, **dkw)
         self.down4 = Down(8 * c, 16 * c // factor, **dkw)
+        self.sf = SpectralBandFilter(16 * c // factor, n_bands) if spectral_filter == "band" else None
         self.up1 = Up(16 * c, 8 * c // factor, bilinear=bilinear, **kw)
         self.up2 = Up(8 * c, 4 * c // factor, bilinear=bilinear, **kw)
         self.up3 = Up(4 * c, 2 * c // factor, bilinear=bilinear, **kw)
@@ -162,6 +209,8 @@ class UNet(nn.Module):
         x3 = self.down2(x2)
         x4 = self.down3(x3)
         x5 = self.down4(x4)
+        if self.sf is not None:
+            x5 = self.sf(x5)
         x = self.up1(x5, x4)
         x = self.up2(x, x3)
         x = self.up3(x, x2)
@@ -169,7 +218,8 @@ class UNet(nn.Module):
         return self.outc(x)
 
 
-_ALLOWED_KEYS = ("in_channels", "out_channels", "base_channels", "dropout", "norm", "up_mode", "down")
+_ALLOWED_KEYS = ("in_channels", "out_channels", "base_channels", "dropout", "norm", "up_mode", "down",
+                 "spectral_filter", "n_bands")
 
 
 @register("unet")
