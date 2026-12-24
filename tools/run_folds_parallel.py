@@ -84,7 +84,11 @@ def main(argv=None) -> int:
                 "fit(cfg, device=sys.argv[2], resume=( __import__('pathlib').Path(cfg.resolve_run_dir()) / 'latest.pt').exists())"
             )
             cmd = [sys.executable, "-c", py_code, str(cfg_paths[i]), args.device]
-            proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT)
+            import os
+            child_env = os.environ.copy()
+            src_dir = str(Path(__file__).resolve().parents[1] / "src")
+            child_env["PYTHONPATH"] = src_dir + (os.pathsep + child_env["PYTHONPATH"] if child_env.get("PYTHONPATH") else "")
+            proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, env=child_env)
             running[i] = (proc, log_f, time.time())
             print(f"[fold {i}] started pid={proc.pid} -> {log_dir / f'fold_{i}.log'}", flush=True)
             time.sleep(3.0)  # stagger CUDA init to avoid simultaneous cuDNN benchmark spikes
