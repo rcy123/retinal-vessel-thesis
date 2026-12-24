@@ -39,14 +39,14 @@ def load_source_ref_quantiles(run_root: Path, qs: list[float]) -> dict[float, fl
         for q in qs:
             img_q = []
             for p, fv in zip(probs, fovs):
-                vals = p[fv.astype(bool)]
+                vals = p[fv.astype(bool)].astype(np.float64)
                 img_q.append(float(np.quantile(vals, q)))
             per_fold[q].append(float(np.mean(img_q)))
     return {q: float(np.mean(per_fold[q])) for q in qs}
 
 
 def calibrate_map(p: np.ndarray, fov: np.ndarray, ref: dict[float, float], rule: str) -> tuple[np.ndarray, dict]:
-    vals = p[fov]
+    vals = p[fov].astype(np.float64)
     if rule == "uncal":
         return p.copy(), {}
     q1 = 0.5

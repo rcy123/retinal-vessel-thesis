@@ -72,7 +72,7 @@ def eval_module_b_on_m1(m1_dir: Path, run_root: Path, out_dir: Path) -> dict:
     for f in range(5):
         z = np.load(run_root / f"fold_{f}" / "eval_val" / "probs_val.npz")
         for q in qs:
-            per_fold[q].append(float(np.mean([np.quantile(p[fv.astype(bool)], q) for p, fv in zip(z["probs"], z["fovs"])])))
+            per_fold[q].append(float(np.mean([np.quantile(p[fv.astype(bool)].astype(np.float64), q) for p, fv in zip(z["probs"], z["fovs"])])))
     ref = {q: float(np.mean(per_fold[q])) for q in qs}
 
     out = {}
