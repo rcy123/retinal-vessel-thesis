@@ -151,7 +151,8 @@ def main(argv=None) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     arms = ARMS if args.arm == "all" else (args.arm,)
     for arm in arms:
-        run_arm(arm, Path(args.config_dir), args.device, log_path, folds=folds)
+        cdir = Path(args.config_dir) / ("s3b" if arm == "spectral_band" else "s3")
+        run_arm(arm, cdir, args.device, log_path, folds=folds)
     emit(log_path, {"event": "sweep_done", "arms": list(arms), "folds": folds})
     return 0
 
