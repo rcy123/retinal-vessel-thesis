@@ -89,7 +89,7 @@ def plot_curve_svg(target: str, docs: list[dict], anchors: dict, out_path: Path)
     docs = sorted(docs, key=lambda d: d["s"])
     s_vals = [d["s"] for d in docs]
     panels = [("F1", "f1"), ("clDice", "cl_dice")]
-    W, H = 980, 420
+    W, H = 980, 465
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="white"/>',
@@ -122,7 +122,7 @@ def plot_curve_svg(target: str, docs: list[dict], anchors: dict, out_path: Path)
             parts.append(f'<text x="{x:.1f}" y="{y0+ph+18}" text-anchor="middle">{sv:.1f}</text>')
         parts.append(f'<line class="ax" x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0+ph}"/>')
         parts.append(f'<line class="ax" x1="{x0}" y1="{y0+ph}" x2="{x0+pw}" y2="{y0+ph}"/>')
-        parts.append(f'<text x="{x0+pw/2}" y="{y0+ph+40}" text-anchor="middle">image scale s</text>')
+        parts.append(f'<text x="{x0+pw/2}" y="{y0+ph+36}" text-anchor="middle">image scale s</text>')
 
         pts_t = " ".join(f"{X(s):.1f},{Y(v):.1f}" for s, v in zip(s_vals, vals_t))
         pts_m = " ".join(f"{X(s):.1f},{Y(v):.1f}" for s, v in zip(s_vals, vals_m))
@@ -130,11 +130,12 @@ def plot_curve_svg(target: str, docs: list[dict], anchors: dict, out_path: Path)
         parts.append(f'<polyline points="{pts_t}" fill="none" stroke="#1f6fb2" stroke-width="2.2"/>')
 
         # vertical reference lines
-        refs = [(anchors["s_theta"], "#c0392b", "s_theta"), (anchors["s_fov_diam"], "#27ae60", "s_fov")]
-        for sv, col, lab in refs:
+        refs = [(anchors["s_theta"], "#c0392b", f"sθ={anchors['s_theta']:.3f}", 16, "start"),
+                (anchors["s_fov_diam"], "#27ae60", f"s_fov={anchors['s_fov_diam']:.3f}", 34, "start")]
+        for sv, col, lab, yoff, anchor_mode in refs:
             x = X(sv)
             parts.append(f'<line x1="{x:.1f}" y1="{y0}" x2="{x:.1f}" y2="{y0+ph}" stroke="{col}" stroke-width="1.4" stroke-dasharray="3,3"/>')
-            parts.append(f'<text x="{x+3:.1f}" y="{y0+12}" fill="{col}" font-size="11">{lab}={sv:.3f}</text>')
+            parts.append(f'<text x="{x+4:.1f}" y="{y0+yoff}" fill="{col}" font-size="11" text-anchor="{anchor_mode}">{lab}</text>')
         # highlight anchor point
         s_th = anchors["s_theta"]
         for d in docs:
@@ -142,10 +143,11 @@ def plot_curve_svg(target: str, docs: list[dict], anchors: dict, out_path: Path)
                 for v, col in ((d["at_0.5"][key], "#1f6fb2"), (d["matched_spec"][key], "#d9822b")):
                     parts.append(f'<circle cx="{X(d["s"]):.1f}" cy="{Y(v):.1f}" r="5" fill="{col}" stroke="#c0392b" stroke-width="2"/>')
 
-        parts.append(f'<line x1="{x0+10}" y1="{y0+ph-38}" x2="{x0+34}" y2="{y0+ph-38}" stroke="#1f6fb2" stroke-width="2.2"/>')
-        parts.append(f'<text x="{x0+40}" y="{y0+ph-34}">t = 0.5</text>')
-        parts.append(f'<line x1="{x0+100}" y1="{y0+ph-38}" x2="{x0+124}" y2="{y0+ph-38}" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="5,4"/>')
-        parts.append(f'<text x="{x0+130}" y="{y0+ph-34}">matched sp=0.9728</text>')
+        ly = y0 + ph + 58
+        parts.append(f'<line x1="{x0}" y1="{ly-4}" x2="{x0+24}" y2="{ly-4}" stroke="#1f6fb2" stroke-width="2.2"/>')
+        parts.append(f'<text x="{x0+30}" y="{ly}">t = 0.5</text>')
+        parts.append(f'<line x1="{x0+90}" y1="{ly-4}" x2="{x0+114}" y2="{ly-4}" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="5,4"/>')
+        parts.append(f'<text x="{x0+120}" y="{ly}">matched sp = 0.9728</text>')
     parts.append("</svg>")
     out_path.write_text("\n".join(parts), encoding="utf-8")
 

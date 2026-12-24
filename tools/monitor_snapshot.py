@@ -26,21 +26,25 @@ try:
     snap["gpu"] = {"mem_used_mib": vals[0], "util_pct": vals[1], "power_w": vals[2], "temp_c": vals[3]}
 except Exception as e:
     snap["gpu_error"] = str(e)
-folds = {}
-base = "/hy-tmp/udgw-work/udgw-framework/runs/p2_scale_u03_16"
-for k in range(5):
-    hp = os.path.join(base, f"fold_{k}", "history.jsonl")
-    if os.path.exists(hp):
-        lines = [l for l in open(hp).read().splitlines() if l.strip()]
-        if lines:
-            last = json.loads(lines[-1])
-            best = max(json.loads(l)["macro_auc"] for l in lines)
-            folds[str(k)] = {"epoch": last["epoch"], "last_auc": round(last["macro_auc"], 5),
-                             "best_auc": round(best, 5), "best_epoch": last["best_epoch"]}
-            continue
-    folds[str(k)] = {"epoch": 0}
-snap["p2_folds"] = folds
-for name in ("server_p2_pipeline.log", "server_p2_fit.log", "server_p2_cross.log"):
+def fold_stats(run_name):
+    folds = {}
+    base = f"/hy-tmp/udgw-work/udgw-framework/runs/{run_name}"
+    for k in range(5):
+        hp = os.path.join(base, f"fold_{k}", "history.jsonl")
+        if os.path.exists(hp):
+            lines = [l for l in open(hp).read().splitlines() if l.strip()]
+            if lines:
+                last = json.loads(lines[-1])
+                best = max(json.loads(l)["macro_auc"] for l in lines)
+                folds[str(k)] = {"ep": last["epoch"], "last_auc": round(last["macro_auc"], 5),
+                                 "best_auc": round(best, 5), "best_ep": last["best_epoch"]}
+                continue
+        folds[str(k)] = {"ep": 0}
+    return folds
+
+snap["p2_folds"] = fold_stats("p2_scale_u03_16")
+snap["m1_folds"] = fold_stats("m1_phys_x1")
+for name in ("official_p2_pipeline.log", "official_p2_fit.log", "official_p2_cross.log", "m1_pipeline.log", "m1_fit.log", "m1_k_eval.log"):
     p = os.path.join("/hy-tmp/udgw-work/udgw-framework/runs", name)
     if os.path.exists(p):
         lines = [l for l in open(p, errors="ignore").read().splitlines() if l.strip()]
@@ -58,7 +62,10 @@ def main() -> int:
                 [nv, "--query-gpu=memory.used,utilization.gpu,power.draw,temperature.gpu",
                  "--format=csv,noheader,nounits"], text=True, timeout=10,
             )
-            v = [float(x.strip()) for x in out.strip().splitlines()[0].split(",")]
+            def _f(tok):
+                tok = tok.strip()
+                return float(tok) if tok not in ("[N/A]", "N/A", "") else None
+            v = [_f(x) for x in out.strip().splitlines()[0].split(",")]
             snap["local_gpu"] = {"mem_used_mib": v[0], "util_pct": v[1], "power_w": v[2], "temp_c": v[3]}
             break
         except Exception as e:
@@ -87,8 +94,11 @@ def main() -> int:
     print(f"[{now}] local_gpu={snap.get('local_gpu')} preempted={snap['local_p2_preempted']}")
     srv = snap.get("server", {})
     if srv:
-        print(f"  server_gpu={srv.get('gpu')} p2_folds={srv.get('p2_folds')}")
-        for k in ("server_p2_pipeline.log", "server_p2_fit.log", "server_p2_cross.log"):
+        print(f"  server_gpu={srv.get('gpu')}")
+        print(f"  p2_folds={srv.get('p2_folds')}")
+        if any(v.get("ep", 0) > 0 for v in srv.get("m1_folds", {}).values()):
+            print(f"  m1_folds={srv.get('m1_folds')}")
+        for k in ("official_p2_pipeline.log", "official_p2_cross.log", "m1_pipeline.log", "m1_k_eval.log"):
             if k in srv and srv[k]:
                 print(f"  {k}: {srv[k][-1][:180]}")
     else:
