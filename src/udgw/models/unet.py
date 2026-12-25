@@ -296,7 +296,7 @@ class UNet(nn.Module):
             raise ValueError(f"unsupported spectral_filter {spectral_filter!r}")
         if directional_filter not in ("none", "x1", "x2"):
             raise ValueError(f"unsupported directional_filter {directional_filter!r}")
-        if phys_band_filter not in ("none", "x1"):
+        if phys_band_filter not in ("none", "x1", "x12", "x123"):
             raise ValueError(f"unsupported phys_band_filter {phys_band_filter!r}")
         if base_channels < 1:
             raise ValueError("base_channels must be positive")
@@ -315,7 +315,10 @@ class UNet(nn.Module):
         self.sf = SpectralBandFilter(16 * c // factor, n_bands) if spectral_filter == "band" else None
         self.df_x1 = DirectionalBandFilter(c) if directional_filter == "x1" else None
         self.df_x2 = DirectionalBandFilter(2 * c) if directional_filter == "x2" else None
-        self.pbf = PhysicalBandScaleFilter(c, phys_n_bands, phys_n_orient) if phys_band_filter == "x1" else None
+        # Attribute name `pbf` is kept for x1 so existing M1 checkpoints load strictly.
+        self.pbf = PhysicalBandScaleFilter(c, phys_n_bands, phys_n_orient) if phys_band_filter in ("x1", "x12", "x123") else None
+        self.pbf_x2 = PhysicalBandScaleFilter(2 * c, phys_n_bands, phys_n_orient) if phys_band_filter in ("x12", "x123") else None
+        self.pbf_x3 = PhysicalBandScaleFilter(4 * c, phys_n_bands, phys_n_orient) if phys_band_filter == "x123" else None
         self.up1 = Up(16 * c, 8 * c // factor, bilinear=bilinear, **kw)
         self.up2 = Up(8 * c, 4 * c // factor, bilinear=bilinear, **kw)
         self.up3 = Up(4 * c, 2 * c // factor, bilinear=bilinear, **kw)
@@ -328,8 +331,14 @@ class UNet(nn.Module):
             x1 = self.pbf(x1, k=k)
         s1 = self.df_x1(x1) if self.df_x1 is not None else x1
         x2 = self.down1(x1)
+        if self.pbf_x2 is not None:
+            # stride s=2 feature grid: physical band shifts by k_eff = k / s
+            x2 = self.pbf_x2(x2, k=(k / 2.0 if k is not None else None))
         s2 = self.df_x2(x2) if self.df_x2 is not None else x2
         x3 = self.down2(x2)
+        if self.pbf_x3 is not None:
+            # stride s=4 feature grid: k_eff = k / 4
+            x3 = self.pbf_x3(x3, k=(k / 4.0 if k is not None else None))
         x4 = self.down3(x3)
         x5 = self.down4(x4)
         if self.sf is not None:
