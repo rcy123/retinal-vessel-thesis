@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from udgw.data import estimate_fov, load_fov, load_mask, load_rgb  # noqa: E402
-from udgw.fov import fit_circle_interior, resolve_fov  # noqa: E402
+from udgw.data import load_fov, load_mask, load_rgb  # noqa: E402
+from udgw.fov import estimate_fov, fit_circle_interior  # noqa: E402
 from udgw.metrics import evaluate_image, vessel_caliber  # noqa: E402
 from udgw.protocol import BlindReuseError, EvaluationLedger, RoleRegistry  # noqa: E402
 from udgw.stats import bootstrap_ci, holm_adjust, paired_test  # noqa: E402
