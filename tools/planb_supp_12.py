@@ -151,7 +151,7 @@ def infer_scaled(models, states, cfg, rgbs, s, device, k_values=None, back_resiz
     return np.mean(np.stack(fold_probs), axis=0)
 
 
-def score_condition(ens, masks, fovs, sids, subjs, pool, out_dir: Path, save_npz=True):
+def score_condition(ens, masks, fovs, sids, subjs, pool, out_dir: Path, save_npz=True, meta=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     t05 = eval_prob_set(ens, masks, fovs, sids, subjs, 0.5, pool)
     t_m = threshold_for_spec_fast(ens, masks, fovs, TARGET_SPEC)
@@ -162,6 +162,8 @@ def score_condition(ens, masks, fovs, sids, subjs, pool, out_dir: Path, save_npz
         np.savez_compressed(out_dir / "probs_ens.npz", probs=ens.astype(np.float16),
                             masks=masks, fovs=fovs, image_ids=np.array(sids), subjects=np.array(subjs))
     doc = {"at_0.5": macro(t05), "mspec": macro(ms), "mspec_t": float(t_m)}
+    if meta:
+        doc.update(meta)
     (out_dir / "metrics.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return {"t05": t05, "mspec": ms, "mspec_t": float(t_m), "macro_t05": doc["at_0.5"], "macro_ms": doc["mspec"]}
 
@@ -211,7 +213,7 @@ def main():
     results = {"supplement_1_m1_k_specificity": {"datasets": {}}, "supplement_2_scale_vs_blur": {"datasets": {}}}
 
     # ---------------- Supplement 1: M1 k specificity ----------------
-    cfg_m1, m1_models, _, m1_ck_info = load_fold_models(Path("runs/m1_phys_x1"), args.device)
+    cfg_m1, m1_models, m1_states, m1_ck_info = load_fold_models(Path("runs/m1_phys_x1"), args.device)
     root_data = cfg_m1.resolve_data_root()
     ppd_drive = float(audit["angular_scale"]["DRIVE"]["ppd_official_basis"])
     kpis = {t: float(audit["angular_scale"][t]["ppd_official_basis"]) / ppd_drive for t in ("STARE", "CHASEDB1")}
@@ -234,7 +236,7 @@ def main():
             cond_scales_meta = {}
             for cid, kvals in k_conds.items():
                 ts = time.time()
-                ens = infer_scaled(m1_models, None, cfg_m1, rgbs, 1.0, args.device, k_values=kvals)
+                ens = infer_scaled(m1_models, m1_states, cfg_m1, rgbs, 1.0, args.device, k_values=kvals)
                 sc = score_condition(ens, masks, fovs, sids, subjs, pool, out_root / "supp1" / target / cid)
                 rows_store["t05"][cid] = sc["t05"]
                 rows_store["mspec"][cid] = sc["mspec"]
