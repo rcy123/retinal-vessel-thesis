@@ -18,6 +18,7 @@ Stage `collect` (run after server writes BLIND_BATCH_COMPLETE.json):
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -66,8 +67,8 @@ def stage_upload_and_run():
     # Verify checkpoint sha256 on server matches pre-registered fingerprints
     rel_ckpts = sorted(meta["ckpt_sha256"].keys())
     code = (
-        "import sys,json,hashlib\n"
-        "exp=json.loads(sys.argv[1])\n"
+        "import sys,json,hashlib,base64\n"
+        "exp=json.loads(base64.b64decode(sys.argv[1]).decode('utf-8'))\n"
         "bad=[]\n"
         "for p,e in exp.items():\n"
         "    h=hashlib.sha256()\n"
@@ -76,8 +77,10 @@ def stage_upload_and_run():
         "    if h.hexdigest()!=e: bad.append(p)\n"
         "print(json.dumps({'bad':bad,'n':len(exp)}))\n"
     )
-    r = subprocess.run(SSH + [f"/hy-tmp/udgw-work/venv/bin/python -c \"import sys; exec(sys.stdin.read())\" '{json.dumps({p: meta['ckpt_sha256'][p] for p in rel_ckpts})}'"],
-                       input=code, capture_output=True, text=True, timeout=120, env=ENV)
+    b64_args = base64.b64encode(json.dumps({p: meta["ckpt_sha256"][p] for p in rel_ckpts}).encode("utf-8")).decode("ascii")
+    b64_code = base64.b64encode(code.encode("utf-8")).decode("ascii")
+    cmd = f"echo {b64_code} | base64 -d | /hy-tmp/udgw-work/venv/bin/python - {b64_args}"
+    r = subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=180, env=ENV)
     if r.returncode != 0:
         raise SystemExit(f"ABORT: sha256 verification call failed: {r.stderr}")
     chk = json.loads(r.stdout.strip().splitlines()[-1])
@@ -113,12 +116,13 @@ def stage_upload_and_run():
         raise SystemExit(f"ABORT: Server GPU still occupied ({gpu_used} MiB) — refusing to run blind test concurrently")
 
     def stream_dir(local_dir: Path, entries: list[str], remote_dest: str):
-        p_tar = subprocess.Popen(["tar", "-C", str(local_dir), "-cf", "-", *entries], stdout=subprocess.PIPE)
+        tar_exe = r"C:\Windows\System32\tar.exe" if os.path.exists(r"C:\Windows\System32\tar.exe") else "tar"
+        p_tar = subprocess.Popen([tar_exe, "-C", local_dir.resolve().as_posix(), "-cf", "-", *entries], stdout=subprocess.PIPE)
         p_ssh = subprocess.Popen(SSH + [f"mkdir -p {remote_dest} && tar -xf - -C {remote_dest}"],
                                  stdin=p_tar.stdout, env=ENV)
         p_tar.stdout.close()
         rc_ssh = p_ssh.wait(timeout=1500)
-        rc_tar = p_tar.wait(timeout=30)
+        rc_tar = p_tar.wait(timeout=60)
         if rc_ssh != 0 or rc_tar != 0:
             raise SystemExit(f"tar stream upload failed rc_tar={rc_tar}, rc_ssh={rc_ssh}")
 

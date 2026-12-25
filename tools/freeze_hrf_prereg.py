@@ -5,6 +5,7 @@ Reads HRF RGB ONLY for optical circle diameters (same as P0 geometry audit); NEV
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 from pathlib import Path
@@ -25,9 +26,9 @@ ENV = dict(os.environ, MSYS_NO_PATHCONV="1")
 
 
 def remote_sha256(rel_paths: list[str]) -> dict[str, str]:
-    remote_code = (
-        "import sys,json,hashlib\n"
-        "paths=json.loads(sys.argv[1])\n"
+    code = (
+        "import sys,json,hashlib,base64\n"
+        "paths=json.loads(base64.b64decode(sys.argv[1]).decode('utf-8'))\n"
         "out={}\n"
         "for p in paths:\n"
         "    h=hashlib.sha256()\n"
@@ -36,8 +37,10 @@ def remote_sha256(rel_paths: list[str]) -> dict[str, str]:
         "    out[p]=h.hexdigest()\n"
         "print(json.dumps(out))\n"
     )
-    r = subprocess.run(SSH + [f"/hy-tmp/udgw-work/venv/bin/python -c \"import sys; exec(sys.stdin.read())\" {json.dumps(rel_paths)}"],
-                       input=remote_code, capture_output=True, text=True, timeout=120, env=ENV)
+    b64_args = base64.b64encode(json.dumps(rel_paths).encode("utf-8")).decode("ascii")
+    b64_code = base64.b64encode(code.encode("utf-8")).decode("ascii")
+    cmd = f"echo {b64_code} | base64 -d | /hy-tmp/udgw-work/venv/bin/python - {b64_args}"
+    r = subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=120, env=ENV)
     if r.returncode != 0:
         raise RuntimeError(f"remote sha256 failed: {r.stderr}")
     return json.loads(r.stdout.strip().splitlines()[-1])
