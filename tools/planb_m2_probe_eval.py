@@ -104,7 +104,7 @@ def main():
             # so compute subject-level macro separately from rows via helper below.
             sc = score_condition(ens, ch_masks, ch_fovs, ch_sids, ch_subjs, pool, out_root / tag / f"CHASE_{ktag}")
             ch_res[ktag] = {"t05": sc["macro_t05"], "mspec": sc["macro_ms"], "mspec_t": sc["mspec_t"],
-                            "subj_t05": score_subject_macro(sc["t05"]), "subj_ms": score_subject_macro(sc["ms"])}
+                            "subj_t05": score_subject_macro(sc["t05"]), "subj_ms": score_subject_macro(sc["mspec"])}
         # DRIVE fold-0 val
         ens_v = infer_scaled([m], [st], cfg, v_rgbs, 1.0, "cuda")
         scv = score_condition(ens_v, v_masks, v_fovs, v_sids, v_subjs, pool, out_root / tag / "DRIVE_val")
