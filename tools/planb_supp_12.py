@@ -306,7 +306,7 @@ def main():
             # 5. FOURIER-LP: ideal brick-wall low-pass on preprocessed input, cutoff r = s_th (r=1 at axis Nyquist)
             fold_lp = []
             fy = np.fft.fftfreq(h0)[:, None]
-            fx = np.fft.fftfreq(w0)[None, :]
+            fx = np.fft.rfftfreq(w0)[None, :]  # rfft2 returns columns [0..W//2]
             r_norm = 2.0 * np.sqrt(fy ** 2 + fx ** 2)
             lp_mask = (r_norm <= s_th).astype(np.float32)
             for f, (m, st) in enumerate(zip(l0_models, l0_states)):
