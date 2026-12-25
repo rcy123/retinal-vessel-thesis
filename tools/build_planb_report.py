@@ -102,7 +102,7 @@ def main():
     # 3 M1 weight diag
     w("## 3. 已有 M1（单层 x1）频带权重诊断（用于 M2 动机）")
     w("")
-    wd = s12["m1_weight_diagnostic"]
+    wd = json.loads((ROOT / "runs/planb/supp_12/m1_weight_diagnostic.json").read_text(encoding="utf-8"))
     w(f"- 训练后 5 折平均径向中心位置 r（初始为等距 [0.05, 0.21, 0.37, 0.53, 0.69, 0.85]）：`{wd['summary_mean_learned_centers']}`；平均带宽：`{wd['summary_mean_learned_widths']}`。")
     w("- 诊断结论：复增益幅度显著非零（恒等初始化后已学到有效复增益），但径向中心位置相对初始化移动很小，说明学习主要发生在通道复增益调制上，而频带位置的可学移动非常有限；同时单层线性谱滤波位于非线性激活与池化之前，难以完全模拟空间采样网格变化对深层特征层感受野的影响——这直接引出多层级条件化 M2 的受控检验。")
     w("")

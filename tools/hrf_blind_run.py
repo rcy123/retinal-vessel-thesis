@@ -157,6 +157,7 @@ def main() -> int:
     ap.add_argument("--smoke", action="store_true", help="Rehearsal on non-blind data: never touches ledger/registry")
     ap.add_argument("--smoke-max-images", type=int, default=4)
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--pr-commit", default=None, help="Git commit hash of frozen PRE_REGISTRATION_HRF_BLIND.md")
     args = ap.parse_args()
 
     if args.smoke and args.target == "HRF":
@@ -248,7 +249,7 @@ def main() -> int:
         "fov_png_dir": str(fov_dir),
         "fov_iou_vs_reestimated_min_mean": [float(min(ious_est)), float(np.mean(ious_est))] if ious_est else None,
         "checkpoints": {"L0": l0_info, "B1(P2)": b1_info, "Mstar": ms_info},
-        "start_time": t_start.isoformat(),
+        "start_time": t_start.isoformat(), "pr_commit": args.pr_commit,
     }
     (out_dir / "manifest_before_gt_read.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     print("GEOMETRY & MODELS READY (GT NOT YET READ): k mean=", round(float(np.mean(k_list)), 4),
