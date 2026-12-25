@@ -36,7 +36,8 @@ def main() -> int:
         if fail_p.exists():
             arch_dir = pb / "audit_failures"
             arch_dir.mkdir(exist_ok=True)
-            dst = arch_dir / f"STAGE_FAIL_attempt1_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            idx_a = len(list(arch_dir.glob("STAGE_FAIL_attempt*.json"))) + 1
+            dst = arch_dir / f"STAGE_FAIL_attempt{idx_a}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             shutil.move(str(fail_p), str(dst))
             log(f"Archived prior STAGE_FAIL marker to {dst.name}; resume from Stage B (m2_probe_eval 'ms'->'mspec' KeyError fixed)")
 

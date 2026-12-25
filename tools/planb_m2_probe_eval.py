@@ -108,13 +108,13 @@ def main():
         # DRIVE fold-0 val
         ens_v = infer_scaled([m], [st], cfg, v_rgbs, 1.0, "cuda")
         scv = score_condition(ens_v, v_masks, v_fovs, v_sids, v_subjs, pool, out_root / tag / "DRIVE_val")
-        entry = {"ckpt": str(ck_path), "arch": arch, "n_params": sum(p.numel() for p in m.parameters() if p.requires_grad),
+        entry = {"ckpt": str(ck_path), "arch": tag if arch is not None else tag, "label": tag, "n_params": sum(p.numel() for p in m.parameters() if p.requires_grad),
                  "CHASE_native": ch_res,
                  "DRIVE_fold0_val": {"t05": scv["macro_t05"], "mspec": scv["macro_ms"]}}
         if arch is not None:
             entry["selection_score_S_kphys_chase_subj_ms"] = 0.5 * (ch_res["kphys"]["subj_ms"]["f1"] + ch_res["kphys"]["subj_ms"]["cl_dice"])
-            doc["candidates"][arch] = entry
-            print(f"[M2 probe {arch}] S={entry['selection_score_S_kphys_chase_subj_ms']:.5f} "
+            doc["candidates"][tag] = entry
+            print(f"[M2 probe {tag}] S={entry['selection_score_S_kphys_chase_subj_ms']:.5f} "
                   f"CHASE kphys ms F1={ch_res['kphys']['subj_ms']['f1']:.4f} clD={ch_res['kphys']['subj_ms']['cl_dice']:.4f} "
                   f"vs k1 ms F1={ch_res['k1']['subj_ms']['f1']:.4f}", flush=True)
         else:
