@@ -281,7 +281,7 @@ def main():
             oof_rows_all[arm] = {"t05": r05, "mspec": rms, "t_m": float(tm)}
             write_csv(r05, out_dir / f"OOF_{arm}_t05.csv")
             write_csv(rms, out_dir / f"OOF_{arm}_mspec.csv")
-        ids_oof = sorted(oof_rows_all["L0"]["t05"], key=lambda r: r["image_id"])
+        ids_oof = sorted(r["image_id"] for r in oof_rows_all["L0"]["t05"])
         # collect ordered vectors by image_id for paired tests
         def oof_vec(rows, met):
             d = {r["image_id"]: r[met] for r in rows}
