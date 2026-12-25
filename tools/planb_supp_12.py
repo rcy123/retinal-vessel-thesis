@@ -251,7 +251,8 @@ def main():
             selfcheck = None
             if ref_t2_path.exists():
                 ref_t2 = json.loads(ref_t2_path.read_text(encoding="utf-8"))
-                f1_ref = ref_t2["mspec"]["f1"]
+                ms_blk = ref_t2.get("mspec") or ref_t2.get("matched_spec")
+                f1_ref = ms_blk["f1"]
                 selfcheck = {"ref_m1_t2_ms_f1": f1_ref, "recomputed_ms_f1": macro_store["mspec"]["K-true"]["f1"],
                              "abs_diff": abs(f1_ref - macro_store["mspec"]["K-true"]["f1"])}
                 assert selfcheck["abs_diff"] < 0.002, f"selfcheck mismatch: {selfcheck}"
