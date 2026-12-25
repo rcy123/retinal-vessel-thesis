@@ -158,7 +158,7 @@ def stage_upload_and_run():
         f"--fov-dir /hy-tmp/udgw-work/hrf_blind_data/fov_masks --theta-target 60 "
         f"--protocol-dir /hy-tmp/udgw-work/hrf_blind_protocol --out-dir {out_dir_rel} "
         f"--device cuda --workers 32 --pr-commit {pr_commit} "
-        f"> runs/hrf_blind_run.log 2>&1 < /dev/null & echo BLIND_PID=$!"
+        f"> runs/hrf_blind_run.log 2>&1 < /dev/null & disown; echo BLIND_LAUNCHED_OK"
     )
     pid_out = run_remote(launch, timeout=30)
     print("Launched detached blind run on server:", pid_out, flush=True)
