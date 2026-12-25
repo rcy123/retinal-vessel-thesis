@@ -210,7 +210,7 @@ def build_bar_svg(target: str, labels: list[str], data: dict[str, dict[str, floa
     parts.append(f'<line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0+ph}" stroke="#333" stroke-width="1.2"/>')
     parts.append(f'<line x1="{x0}" y1="{y0+ph}" x2="{x0+pw}" y2="{y0+ph}" stroke="#333" stroke-width="1.2"/>')
     cols = {"thin_dice": "#2563eb", "mid_dice": "#16a34a", "thick_dice": "#ea580c"}
-    names = {"thin_dice": "Thin (<=3 native px)", "mid_dice": "Mid (3-6 native px)", "thick_dice": "Thick (>6 native px)"}
+    names = {"thin_dice": "Thin (&lt;=3 native px)", "mid_dice": "Mid (3-6 native px)", "thick_dice": "Thick (&gt;6 native px)"}
     ng = len(labels)
     gw = pw / ng
     bw = min(34.0, (gw - 40) / 3.0)
