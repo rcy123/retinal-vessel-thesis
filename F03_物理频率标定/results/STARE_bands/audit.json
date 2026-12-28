@@ -1,0 +1,26 @@
+{
+  "cache": {
+    "A": "a3078b37bc75b25bdcace474508e77c8e46c7625684278f23e06d53a364e526d",
+    "B": "bdc35c00dbd9beea699746dbc590179a25a87850d0a351a996c1b60461958fb6"
+  },
+  "framework": "f8bd68d4c3090a9d6edbfb473d77e8c1453ae647",
+  "history_values": 1200,
+  "inference": {},
+  "k": 1.489963335621369,
+  "max_abs_error": 0.0,
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "precision_residual": 1.0581813203458523e-16,
+  "scipy": "1.18.1",
+  "sigmas": {
+    "cal": 1.489963335621369,
+    "px1": 1.0,
+    "px2": 2.0,
+    "px3": 3.0,
+    "sigma08": 1.1919706684970952,
+    "sigma12": 1.787956002745643,
+    "swap": 2.566899934707271
+  },
+  "skimage": "0.26.0",
+  "tie_splits": 1
+}
