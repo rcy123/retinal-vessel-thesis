@@ -1,0 +1,506 @@
+{
+  "cache": {
+    "A": "afd853ced70684184544ab4f9d80015ca431cddb265ca90bfe685e417ca76333",
+    "B": "e6212073ff26e8d5599c2ac238cf6518398a2f8a3ac5f18d4e17f3d3d9ddf1a9",
+    "diam": "d562b493597f3f0e818fb16786516f5b898fbac012fa7bd84994abbcfa589782",
+    "diam_mid": "70d47d5ace71e61e1734d70d12ed5fa85aa9ef85ab5e68d1ed52a46acdf06b04",
+    "half": "a49eca509ea558bfda62530f8cfcd27667c7ac6a4794456454cda237f886f275",
+    "k08_A": "b58dcf68ce49094b2856a53becdef4186e5b384c2e0d1d5b3c7c0b3b11f8c30c",
+    "k08_B": "1ebe1b6d5ae41c7d8064a9cc1bad05e5a6019efdb1dda30c88e6acd1a28e2772",
+    "k12_A": "50107b58b2438232ba469905865d10ce9492e987593ab093dd8b45f830390b14",
+    "k12_B": "be58349e71527ac63576e4fb61467274e6e30de53d9e8720ab35df6f0de2fc2f",
+    "native": "732ddb24fd1bae4ea9cd4422ae3359c1b8e05086c89d5043d234cd45c0569383",
+    "q3": "298b13e29cc2988fbd996df205a0f3db84699bb154629bbc3e12c9e616f5cd3f"
+  },
+  "framework": "f8bd68d4c3090a9d6edbfb473d77e8c1453ae647",
+  "history_values": 3360,
+  "inference": {
+    "diam_mid": {
+      "anchor_mae": 8.623416647424165e-07,
+      "anchor_max": 0.00048828125,
+      "config": [
+        {
+          "best_epoch": 10,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "65b9af3f969e0d18d24c6b275f6694a958dd575788492d85f6e45ffc96df4ae3",
+          "fold": 0
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "34c310890e21c18cf3ed2cf300bd1963cdb77e8131b23d679745a712e55efe4b",
+          "fold": 1
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6d70f432d0e3de86a2668bef96513138c0c9682951ef961762c74a454b75d932",
+          "fold": 2
+        },
+        {
+          "best_epoch": 5,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "3ed69042f1595e285ed39fea2dd6db30fe93394e673260db3fae125382a78cc6",
+          "fold": 3
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6b5003c0dc8bae10ad3e9f0ba3c7675d1cd983dd5a85e2be43dc1975535648e1",
+          "fold": 4
+        }
+      ],
+      "dataset": "CHASEDB1",
+      "device": "cuda",
+      "dimensions": [
+        734,
+        764,
+        121
+      ],
+      "elapsed": 57.205826800025534,
+      "gpu": "NVIDIA GeForce RTX 4060",
+      "image_ids": [
+        "Image_01L",
+        "Image_01R",
+        "Image_02L",
+        "Image_02R",
+        "Image_03L",
+        "Image_03R",
+        "Image_04L",
+        "Image_04R",
+        "Image_05L",
+        "Image_05R",
+        "Image_06L",
+        "Image_06R",
+        "Image_07L",
+        "Image_07R",
+        "Image_08L",
+        "Image_08R",
+        "Image_09L",
+        "Image_09R",
+        "Image_10L",
+        "Image_10R",
+        "Image_11L",
+        "Image_11R",
+        "Image_12L",
+        "Image_12R",
+        "Image_13L",
+        "Image_13R",
+        "Image_14L",
+        "Image_14R"
+      ],
+      "input_shape": [
+        960,
+        999
+      ],
+      "key": "diam_mid",
+      "numpy": "2.5.5",
+      "opencv": "5.1.0",
+      "peak_bytes": 2331560960,
+      "rgb_sha256": "b24f30869c1e2f7b29a7fb0553f30872a1b96281ec38c6e79581baf115128e69",
+      "s": 0.7644605941446557,
+      "sha256": "70d47d5ace71e61e1734d70d12ed5fa85aa9ef85ab5e68d1ed52a46acdf06b04",
+      "torch": "2.9.1+cu128",
+      "weights_sha256": [
+        "307d62dac6662fc1e37eb20d5e9bb5e000589d52d5645f116281773ede8847bc",
+        "b5cac3ef25558d2cef49e466c53ec4f019614e7b4b9b76a8afd1f6cd9b5f3dcf",
+        "a3664a85d670bf77e7eb55c373fe3302ba0c5035165d4545747ec3d6352ddd11",
+        "9d0e6c4ea6d6685d3cf29fb58b8550b08d466bf98067dee1f906a6c9fc7ad113",
+        "5fdbbc8fc4fbb75a1ff27275d95a7034243e7941f6a7a31623ee32e93c1dc2bc"
+      ]
+    },
+    "k08_A": {
+      "anchor_mae": 8.623416647424165e-07,
+      "anchor_max": 0.00048828125,
+      "config": [
+        {
+          "best_epoch": 10,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "65b9af3f969e0d18d24c6b275f6694a958dd575788492d85f6e45ffc96df4ae3",
+          "fold": 0
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "34c310890e21c18cf3ed2cf300bd1963cdb77e8131b23d679745a712e55efe4b",
+          "fold": 1
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6d70f432d0e3de86a2668bef96513138c0c9682951ef961762c74a454b75d932",
+          "fold": 2
+        },
+        {
+          "best_epoch": 5,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "3ed69042f1595e285ed39fea2dd6db30fe93394e673260db3fae125382a78cc6",
+          "fold": 3
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6b5003c0dc8bae10ad3e9f0ba3c7675d1cd983dd5a85e2be43dc1975535648e1",
+          "fold": 4
+        }
+      ],
+      "dataset": "CHASEDB1",
+      "device": "cuda",
+      "dimensions": [
+        467,
+        486,
+        49
+      ],
+      "elapsed": 23.673885600001086,
+      "gpu": "NVIDIA GeForce RTX 4060",
+      "image_ids": [
+        "Image_01L",
+        "Image_01R",
+        "Image_02L",
+        "Image_02R",
+        "Image_03L",
+        "Image_03R",
+        "Image_04L",
+        "Image_04R",
+        "Image_05L",
+        "Image_05R",
+        "Image_06L",
+        "Image_06R",
+        "Image_07L",
+        "Image_07R",
+        "Image_08L",
+        "Image_08R",
+        "Image_09L",
+        "Image_09R",
+        "Image_10L",
+        "Image_10R",
+        "Image_11L",
+        "Image_11R",
+        "Image_12L",
+        "Image_12R",
+        "Image_13L",
+        "Image_13R",
+        "Image_14L",
+        "Image_14R"
+      ],
+      "input_shape": [
+        960,
+        999
+      ],
+      "key": "k08_A",
+      "numpy": "2.5.5",
+      "opencv": "5.1.0",
+      "peak_bytes": 2331560960,
+      "rgb_sha256": "b24f30869c1e2f7b29a7fb0553f30872a1b96281ec38c6e79581baf115128e69",
+      "s": 0.48696872951634934,
+      "sha256": "b58dcf68ce49094b2856a53becdef4186e5b384c2e0d1d5b3c7c0b3b11f8c30c",
+      "torch": "2.9.1+cu128",
+      "weights_sha256": [
+        "307d62dac6662fc1e37eb20d5e9bb5e000589d52d5645f116281773ede8847bc",
+        "b5cac3ef25558d2cef49e466c53ec4f019614e7b4b9b76a8afd1f6cd9b5f3dcf",
+        "a3664a85d670bf77e7eb55c373fe3302ba0c5035165d4545747ec3d6352ddd11",
+        "9d0e6c4ea6d6685d3cf29fb58b8550b08d466bf98067dee1f906a6c9fc7ad113",
+        "5fdbbc8fc4fbb75a1ff27275d95a7034243e7941f6a7a31623ee32e93c1dc2bc"
+      ]
+    },
+    "k08_B": {
+      "anchor_mae": 8.623416647424165e-07,
+      "anchor_max": 0.00048828125,
+      "config": [
+        {
+          "best_epoch": 10,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "65b9af3f969e0d18d24c6b275f6694a958dd575788492d85f6e45ffc96df4ae3",
+          "fold": 0
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "34c310890e21c18cf3ed2cf300bd1963cdb77e8131b23d679745a712e55efe4b",
+          "fold": 1
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6d70f432d0e3de86a2668bef96513138c0c9682951ef961762c74a454b75d932",
+          "fold": 2
+        },
+        {
+          "best_epoch": 5,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "3ed69042f1595e285ed39fea2dd6db30fe93394e673260db3fae125382a78cc6",
+          "fold": 3
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6b5003c0dc8bae10ad3e9f0ba3c7675d1cd983dd5a85e2be43dc1975535648e1",
+          "fold": 4
+        }
+      ],
+      "dataset": "CHASEDB1",
+      "device": "cuda",
+      "dimensions": [
+        670,
+        697,
+        100
+      ],
+      "elapsed": 47.15445239999099,
+      "gpu": "NVIDIA GeForce RTX 4060",
+      "image_ids": [
+        "Image_01L",
+        "Image_01R",
+        "Image_02L",
+        "Image_02R",
+        "Image_03L",
+        "Image_03R",
+        "Image_04L",
+        "Image_04R",
+        "Image_05L",
+        "Image_05R",
+        "Image_06L",
+        "Image_06R",
+        "Image_07L",
+        "Image_07R",
+        "Image_08L",
+        "Image_08R",
+        "Image_09L",
+        "Image_09R",
+        "Image_10L",
+        "Image_10R",
+        "Image_11L",
+        "Image_11R",
+        "Image_12L",
+        "Image_12R",
+        "Image_13L",
+        "Image_13R",
+        "Image_14L",
+        "Image_14R"
+      ],
+      "input_shape": [
+        960,
+        999
+      ],
+      "key": "k08_B",
+      "numpy": "2.5.5",
+      "opencv": "5.1.0",
+      "peak_bytes": 2331560960,
+      "rgb_sha256": "b24f30869c1e2f7b29a7fb0553f30872a1b96281ec38c6e79581baf115128e69",
+      "s": 0.6978314477840256,
+      "sha256": "1ebe1b6d5ae41c7d8064a9cc1bad05e5a6019efdb1dda30c88e6acd1a28e2772",
+      "torch": "2.9.1+cu128",
+      "weights_sha256": [
+        "307d62dac6662fc1e37eb20d5e9bb5e000589d52d5645f116281773ede8847bc",
+        "b5cac3ef25558d2cef49e466c53ec4f019614e7b4b9b76a8afd1f6cd9b5f3dcf",
+        "a3664a85d670bf77e7eb55c373fe3302ba0c5035165d4545747ec3d6352ddd11",
+        "9d0e6c4ea6d6685d3cf29fb58b8550b08d466bf98067dee1f906a6c9fc7ad113",
+        "5fdbbc8fc4fbb75a1ff27275d95a7034243e7941f6a7a31623ee32e93c1dc2bc"
+      ]
+    },
+    "k12_A": {
+      "anchor_mae": 8.623416647424165e-07,
+      "anchor_max": 0.00048828125,
+      "config": [
+        {
+          "best_epoch": 10,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "65b9af3f969e0d18d24c6b275f6694a958dd575788492d85f6e45ffc96df4ae3",
+          "fold": 0
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "34c310890e21c18cf3ed2cf300bd1963cdb77e8131b23d679745a712e55efe4b",
+          "fold": 1
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6d70f432d0e3de86a2668bef96513138c0c9682951ef961762c74a454b75d932",
+          "fold": 2
+        },
+        {
+          "best_epoch": 5,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "3ed69042f1595e285ed39fea2dd6db30fe93394e673260db3fae125382a78cc6",
+          "fold": 3
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6b5003c0dc8bae10ad3e9f0ba3c7675d1cd983dd5a85e2be43dc1975535648e1",
+          "fold": 4
+        }
+      ],
+      "dataset": "CHASEDB1",
+      "device": "cuda",
+      "dimensions": [
+        312,
+        324,
+        20
+      ],
+      "elapsed": 10.953015200037044,
+      "gpu": "NVIDIA GeForce RTX 4060",
+      "image_ids": [
+        "Image_01L",
+        "Image_01R",
+        "Image_02L",
+        "Image_02R",
+        "Image_03L",
+        "Image_03R",
+        "Image_04L",
+        "Image_04R",
+        "Image_05L",
+        "Image_05R",
+        "Image_06L",
+        "Image_06R",
+        "Image_07L",
+        "Image_07R",
+        "Image_08L",
+        "Image_08R",
+        "Image_09L",
+        "Image_09R",
+        "Image_10L",
+        "Image_10R",
+        "Image_11L",
+        "Image_11R",
+        "Image_12L",
+        "Image_12R",
+        "Image_13L",
+        "Image_13R",
+        "Image_14L",
+        "Image_14R"
+      ],
+      "input_shape": [
+        960,
+        999
+      ],
+      "key": "k12_A",
+      "numpy": "2.5.5",
+      "opencv": "5.1.0",
+      "peak_bytes": 1338821632,
+      "rgb_sha256": "b24f30869c1e2f7b29a7fb0553f30872a1b96281ec38c6e79581baf115128e69",
+      "s": 0.3246458196775663,
+      "sha256": "50107b58b2438232ba469905865d10ce9492e987593ab093dd8b45f830390b14",
+      "torch": "2.9.1+cu128",
+      "weights_sha256": [
+        "307d62dac6662fc1e37eb20d5e9bb5e000589d52d5645f116281773ede8847bc",
+        "b5cac3ef25558d2cef49e466c53ec4f019614e7b4b9b76a8afd1f6cd9b5f3dcf",
+        "a3664a85d670bf77e7eb55c373fe3302ba0c5035165d4545747ec3d6352ddd11",
+        "9d0e6c4ea6d6685d3cf29fb58b8550b08d466bf98067dee1f906a6c9fc7ad113",
+        "5fdbbc8fc4fbb75a1ff27275d95a7034243e7941f6a7a31623ee32e93c1dc2bc"
+      ]
+    },
+    "k12_B": {
+      "anchor_mae": 8.623416647424165e-07,
+      "anchor_max": 0.00048828125,
+      "config": [
+        {
+          "best_epoch": 10,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "65b9af3f969e0d18d24c6b275f6694a958dd575788492d85f6e45ffc96df4ae3",
+          "fold": 0
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "34c310890e21c18cf3ed2cf300bd1963cdb77e8131b23d679745a712e55efe4b",
+          "fold": 1
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6d70f432d0e3de86a2668bef96513138c0c9682951ef961762c74a454b75d932",
+          "fold": 2
+        },
+        {
+          "best_epoch": 5,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "3ed69042f1595e285ed39fea2dd6db30fe93394e673260db3fae125382a78cc6",
+          "fold": 3
+        },
+        {
+          "best_epoch": 11,
+          "ckpt_file": "best_infer.pt",
+          "config_hash": "6b5003c0dc8bae10ad3e9f0ba3c7675d1cd983dd5a85e2be43dc1975535648e1",
+          "fold": 4
+        }
+      ],
+      "dataset": "CHASEDB1",
+      "device": "cuda",
+      "dimensions": [
+        547,
+        569,
+        64
+      ],
+      "elapsed": 30.473263999971095,
+      "gpu": "NVIDIA GeForce RTX 4060",
+      "image_ids": [
+        "Image_01L",
+        "Image_01R",
+        "Image_02L",
+        "Image_02R",
+        "Image_03L",
+        "Image_03R",
+        "Image_04L",
+        "Image_04R",
+        "Image_05L",
+        "Image_05R",
+        "Image_06L",
+        "Image_06R",
+        "Image_07L",
+        "Image_07R",
+        "Image_08L",
+        "Image_08R",
+        "Image_09L",
+        "Image_09R",
+        "Image_10L",
+        "Image_10R",
+        "Image_11L",
+        "Image_11R",
+        "Image_12L",
+        "Image_12R",
+        "Image_13L",
+        "Image_13R",
+        "Image_14L",
+        "Image_14R"
+      ],
+      "input_shape": [
+        960,
+        999
+      ],
+      "key": "k12_B",
+      "numpy": "2.5.5",
+      "opencv": "5.1.0",
+      "peak_bytes": 2331560960,
+      "rgb_sha256": "b24f30869c1e2f7b29a7fb0553f30872a1b96281ec38c6e79581baf115128e69",
+      "s": 0.569776991179502,
+      "sha256": "be58349e71527ac63576e4fb61467274e6e30de53d9e8720ab35df6f0de2fc2f",
+      "torch": "2.9.1+cu128",
+      "weights_sha256": [
+        "307d62dac6662fc1e37eb20d5e9bb5e000589d52d5645f116281773ede8847bc",
+        "b5cac3ef25558d2cef49e466c53ec4f019614e7b4b9b76a8afd1f6cd9b5f3dcf",
+        "a3664a85d670bf77e7eb55c373fe3302ba0c5035165d4545747ec3d6352ddd11",
+        "9d0e6c4ea6d6685d3cf29fb58b8550b08d466bf98067dee1f906a6c9fc7ad113",
+        "5fdbbc8fc4fbb75a1ff27275d95a7034243e7941f6a7a31623ee32e93c1dc2bc"
+      ]
+    }
+  },
+  "k": 2.566899934707271,
+  "max_abs_error": 0.0,
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "precision_residual": 1.1102230246251565e-16,
+  "scipy": "1.18.1",
+  "sigmas": {
+    "cal": 2.566899934707271,
+    "px1": 1.0,
+    "px2": 2.0,
+    "px3": 3.0,
+    "sigma08": 2.053519947765817,
+    "sigma12": 3.080279921648725,
+    "swap": 1.489963335621369
+  },
+  "skimage": "0.26.0",
+  "tie_splits": 354
+}
