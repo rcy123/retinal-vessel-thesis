@@ -181,13 +181,15 @@ def execute(dest):
     assert len(subjects)==408 and len(fs)==136
     state.update(f01_values=checks,max_f01_error=err,max_identity_error=max(r['max_residual'] for r in rows),
                  max_ties=max(t['ties'] for t in ties),tie_splits=sum(t['used']<t['ties'] for t in ties))
-    dest.mkdir(parents=True,exist_ok=False)
     output=dict(image=rows,subject=subjects,summary=summary,cues_image=features,cues_subject=fs,
                 cues_summary=ft,area_ties=ties)
+    state['row_counts']={k:len(v) for k,v in output.items()}
+    audit_json=json.dumps(state,indent=2,sort_keys=True,allow_nan=False,
+                          default=lambda value: value.item())
+    dest.mkdir(parents=True,exist_ok=False)
     for key,table in output.items():
         write(dest/(key+'.csv'),table)
-    state['row_counts']={k:len(v) for k,v in output.items()}
-    (dest/'audit.json').write_text(json.dumps(state,indent=2,sort_keys=True),encoding='utf-8')
+    (dest/'audit.json').write_text(audit_json,encoding='utf-8')
     print(state['row_counts'],'F01',err,'identity',state['max_identity_error'],
           'seconds',round(perf_counter()-stamp,1))
 
