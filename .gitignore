@@ -19,3 +19,4 @@ __pycache__/
 复算*/
 *.tmp
 *.bundle
+/F02_高频误差归因/attempt01_partial/

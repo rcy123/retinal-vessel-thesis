@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="746" viewBox="0 0 1280 746">
+<rect width="1280" height="746" fill="#f5f8fa"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<text x="38" y="53" fill="#17324a" font-size="30" font-weight="700" text-anchor="start">替换较细视图的高频后，细血管与骨架表现分化</text>
+<text x="38" y="92" fill="#46637a" font-size="19" font-weight="400" text-anchor="start">F02   /   相对双尺度均值的配对差，单位为百分点</text>
+<circle cx="858" cy="87" r="5.5" fill="#087c75"/>
+<text x="873" y="93" fill="#17324a" font-size="17" font-weight="400" text-anchor="start">固定阈值 0.5</text>
+<rect x="1037" y="82" width="10" height="10" fill="#ad542a"/>
+<text x="1057" y="93" fill="#17324a" font-size="17" font-weight="400" text-anchor="start">逐图等面积</text>
+<rect x="30" y="120" width="602" height="262" rx="10" fill="#fff"/>
+<text x="50" y="154" fill="#17324a" font-size="20" font-weight="700" text-anchor="start">细血管 Dice · 原图 3 px</text>
+<line x1="205.0" y1="173" x2="205.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="205.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.5</text>
+<line x1="270.83" y1="173" x2="270.83" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="270.83" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.25</text>
+<line x1="336.67" y1="173" x2="336.67" y2="342" stroke="#8197a5" stroke-width="1.8"/>
+<text x="336.67" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="402.5" y1="173" x2="402.5" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="402.5" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.25</text>
+<line x1="468.33" y1="173" x2="468.33" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="468.33" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.5</text>
+<line x1="534.17" y1="173" x2="534.17" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="534.17" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.75</text>
+<line x1="600.0" y1="173" x2="600.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="600.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">1</text>
+<text x="50" y="200" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  1</text>
+<line x1="462.92" y1="187" x2="513.61" y2="187" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="486.56" cy="187" r="5.5" fill="#087c75"/>
+<line x1="454.64" y1="201" x2="514.66" y2="201" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="477.51" y="196" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="242" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  2</text>
+<line x1="459.95" y1="229" x2="558.7" y2="229" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="504.42" cy="229" r="5.5" fill="#087c75"/>
+<line x1="474.02" y1="243" x2="583.03" y2="243" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="518.9" y="238" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="284" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  1</text>
+<line x1="377.56" y1="271" x2="414.95" y2="271" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="396.61" cy="271" r="5.5" fill="#087c75"/>
+<line x1="364.55" y1="285" x2="399.81" y2="285" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="377.34" y="280" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="326" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  2</text>
+<line x1="376.1" y1="313" x2="408.68" y2="313" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="392.54" cy="313" r="5.5" fill="#087c75"/>
+<line x1="391.99" y1="327" x2="423.12" y2="327" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="402.74" y="322" width="10" height="10" fill="#ad542a"/>
+<rect x="652" y="120" width="602" height="262" rx="10" fill="#fff"/>
+<text x="672" y="154" fill="#17324a" font-size="20" font-weight="700" text-anchor="start">细血管 Dice · 等效管径</text>
+<line x1="827.0" y1="173" x2="827.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="827.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.3</text>
+<line x1="906.0" y1="173" x2="906.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="906.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.15</text>
+<line x1="985.0" y1="173" x2="985.0" y2="342" stroke="#8197a5" stroke-width="1.8"/>
+<text x="985.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="1064.0" y1="173" x2="1064.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1064.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.15</text>
+<line x1="1143.0" y1="173" x2="1143.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1143.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.3</text>
+<line x1="1222.0" y1="173" x2="1222.0" y2="342" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1222.0" y="366" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.45</text>
+<text x="672" y="200" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  1</text>
+<line x1="970.79" y1="187" x2="1022.95" y2="187" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="997.11" cy="187" r="5.5" fill="#087c75"/>
+<line x1="968.9" y1="201" x2="1013.37" y2="201" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="986.67" y="196" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="242" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  2</text>
+<line x1="938.42" y1="229" x2="1005.88" y2="229" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="971.3" cy="229" r="5.5" fill="#087c75"/>
+<line x1="964.52" y1="243" x2="1020.82" y2="243" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="987.93" y="238" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="284" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  1</text>
+<line x1="1053.91" y1="271" x2="1126.55" y2="271" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="1090.88" cy="271" r="5.5" fill="#087c75"/>
+<line x1="1031.7" y1="285" x2="1096.23" y2="285" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="1059.2" y="280" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="326" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  2</text>
+<line x1="1024.61" y1="313" x2="1076.63" y2="313" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="1051.01" cy="313" r="5.5" fill="#087c75"/>
+<line x1="1056.41" y1="327" x2="1099.04" y2="327" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="1072.78" y="322" width="10" height="10" fill="#ad542a"/>
+<rect x="30" y="397" width="602" height="262" rx="10" fill="#fff"/>
+<text x="50" y="431" fill="#17324a" font-size="20" font-weight="700" text-anchor="start">预测骨架精确率</text>
+<line x1="205.0" y1="450" x2="205.0" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="205.0" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-2.5</text>
+<line x1="270.83" y1="450" x2="270.83" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="270.83" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-2</text>
+<line x1="336.67" y1="450" x2="336.67" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="336.67" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-1.5</text>
+<line x1="402.5" y1="450" x2="402.5" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="402.5" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-1</text>
+<line x1="468.33" y1="450" x2="468.33" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="468.33" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.5</text>
+<line x1="534.17" y1="450" x2="534.17" y2="619" stroke="#8197a5" stroke-width="1.8"/>
+<text x="534.17" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="600.0" y1="450" x2="600.0" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="600.0" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.5</text>
+<text x="50" y="477" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  1</text>
+<line x1="369.88" y1="464" x2="408.99" y2="464" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="390.41" cy="464" r="5.5" fill="#087c75"/>
+<line x1="344.49" y1="478" x2="378.79" y2="478" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="356.85" y="473" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="519" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  2</text>
+<line x1="281.31" y1="506" x2="323.48" y2="506" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="302.94" cy="506" r="5.5" fill="#087c75"/>
+<line x1="261.02" y1="520" x2="296.45" y2="520" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="274.77" y="515" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="561" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  1</text>
+<line x1="440.94" y1="548" x2="483.11" y2="548" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="461.29" cy="548" r="5.5" fill="#087c75"/>
+<line x1="431.64" y1="562" x2="476.59" y2="562" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="448.15" y="557" width="10" height="10" fill="#ad542a"/>
+<text x="50" y="603" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  2</text>
+<line x1="471.57" y1="590" x2="507.71" y2="590" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="491.0" cy="590" r="5.5" fill="#087c75"/>
+<line x1="466.37" y1="604" x2="505.55" y2="604" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="482.53" y="599" width="10" height="10" fill="#ad542a"/>
+<rect x="652" y="397" width="602" height="262" rx="10" fill="#fff"/>
+<text x="672" y="431" fill="#17324a" font-size="20" font-weight="700" text-anchor="start">clDice</text>
+<line x1="827.0" y1="450" x2="827.0" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="827.0" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-1.5</text>
+<line x1="883.43" y1="450" x2="883.43" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="883.43" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-1.2</text>
+<line x1="939.86" y1="450" x2="939.86" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="939.86" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.9</text>
+<line x1="996.29" y1="450" x2="996.29" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="996.29" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.6</text>
+<line x1="1052.71" y1="450" x2="1052.71" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1052.71" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">-0.3</text>
+<line x1="1109.14" y1="450" x2="1109.14" y2="619" stroke="#8197a5" stroke-width="1.8"/>
+<text x="1109.14" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="1165.57" y1="450" x2="1165.57" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1165.57" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.3</text>
+<line x1="1222.0" y1="450" x2="1222.0" y2="619" stroke="#d8e2e9" stroke-width="1"/>
+<text x="1222.0" y="643" fill="#46637a" font-size="14" font-weight="400" text-anchor="middle">0.6</text>
+<text x="672" y="477" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  1</text>
+<line x1="969.01" y1="464" x2="1010.18" y2="464" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="989.32" cy="464" r="5.5" fill="#087c75"/>
+<line x1="985.69" y1="478" x2="1021.98" y2="478" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="997.99" y="473" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="519" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">CHASEDB1  ·  2</text>
+<line x1="884.21" y1="506" x2="932.62" y2="506" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="909.65" cy="506" r="5.5" fill="#087c75"/>
+<line x1="893.8" y1="520" x2="940.44" y2="520" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="912.25" y="515" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="561" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  1</text>
+<line x1="1043.75" y1="548" x2="1087.84" y2="548" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="1065.46" cy="548" r="5.5" fill="#087c75"/>
+<line x1="1043.6" y1="562" x2="1085.93" y2="562" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="1059.45" y="557" width="10" height="10" fill="#ad542a"/>
+<text x="672" y="603" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">STARE  ·  2</text>
+<line x1="1114.56" y1="590" x2="1140.04" y2="590" stroke="#087c75" stroke-width="2.5"/>
+<circle cx="1127.33" cy="590" r="5.5" fill="#087c75"/>
+<line x1="1122.76" y1="604" x2="1152.76" y2="604" stroke="#ad542a" stroke-width="2.5"/>
+<rect x="1132.9" y="599" width="10" height="10" fill="#ad542a"/>
+<text x="38" y="701" fill="#46637a" font-size="17" font-weight="400" text-anchor="start">横线为 5,000 次主体配对重采样的 95% 描述性区间。1 和 2 表示同一批图像的两份参考标注。</text>
+<text x="38" y="729" fill="#46637a" font-size="16" font-weight="400" text-anchor="start">各面板横轴范围不同。CHASEDB1 按 14 人双眼均值，STARE 按 20 图。区间未校正多重比较，未覆盖训练随机性。</text>
+</g></svg>
