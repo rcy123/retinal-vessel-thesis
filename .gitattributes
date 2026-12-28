@@ -1,0 +1,4 @@
+* -text
+*.py diff=python
+*.png binary
+*.svg diff

@@ -1,0 +1,25 @@
+{
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "skimage": "0.26.0",
+  "k": {
+    "CHASEDB1": 2.566899934707271,
+    "STARE": 1.489963335621369
+  },
+  "threshold": 0.5,
+  "bootstrap_seed": 0,
+  "draws": 5000,
+  "cache_sha256": {
+    "CHASEDB1/probs_ens.npz": "afd853ced70684184544ab4f9d80015ca431cddb265ca90bfe685e417ca76333",
+    "CHASEDB1/CHASEDB1_P2_mid.npy": "e6212073ff26e8d5599c2ac238cf6518398a2f8a3ac5f18d4e17f3d3d9ddf1a9",
+    "STARE/probs_ens.npz": "a3078b37bc75b25bdcace474508e77c8e46c7625684278f23e06d53a364e526d",
+    "STARE/STARE_P2_mid.npy": "bdc35c00dbd9beea699746dbc590179a25a87850d0a351a996c1b60461958fb6"
+  },
+  "script_sha256": "7093155601eff85614acffe4a73c68d9f7be67e3a5f31b83b5c9f4b5f3c0f4c8",
+  "reference_values": 3840,
+  "max_abs_error": 0.0,
+  "image_rows": 768,
+  "macro_rows": 32,
+  "paired_rows": 480
+}
