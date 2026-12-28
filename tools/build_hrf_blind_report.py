@@ -4,7 +4,9 @@ All tables and conclusion flags are computed from saved JSON and ledger; no manu
 """
 from __future__ import annotations
 
+import argparse
 import json
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +32,10 @@ def ps(p):
 
 
 def main():
-    in_dir = Path("runs/hrf_blind_from_server")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--in-dir", default="runs/hrf_blind_final")
+    args = ap.parse_args()
+    in_dir = Path(args.in_dir)
     doc = json.loads((in_dir / "hrf_blind_summary.json").read_text(encoding="utf-8"))
     comp = json.loads((in_dir / "BLIND_BATCH_COMPLETE.json").read_text(encoding="utf-8"))
     local_ledger_lines = (ROOT / "runs/protocol/evaluation_ledger.jsonl").read_text(encoding="utf-8").splitlines()
@@ -43,7 +48,7 @@ def main():
 
     w("# HRF 一次性盲测（确认性实验）最终报告")
     w("")
-    w("> 生成方式：`tools/build_hrf_blind_report.py` 从服务器盲测返回的 `hrf_blind_summary.json`、`BLIND_BATCH_COMPLETE.json` 及本地评测台账直接生成，所有数字与 p 值无手工誊抄。")
+    w("> 生成方式：`tools/build_hrf_blind_report.py` 从盲测输出目录的 `hrf_blind_summary.json`、`BLIND_BATCH_COMPLETE.json` 及本地权威评测台账 `runs/protocol/evaluation_ledger.jsonl` 直接生成，所有数字与 p 值无手工誊抄。")
     w("> 性质：本报告是本项目**唯一一次在无偏、未被历史触碰过的盲测集 HRF（45 张图）上执行的确认性评测**。评测前已冻结 `PRE_REGISTRATION_HRF_BLIND.md`（及前置 `PRE_REGISTRATION_PLAN_B.md` §5）并 git commit；所有参评臂同一批次一次跑完。")
     w("")
 
@@ -148,6 +153,12 @@ def main():
     w("")
 
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
+    src_fig = in_dir / "HRF_blind_overlay_t05.png"
+    dst_fig = OUT.parent / "figures_planb" / "HRF_blind_overlay_t05.png"
+    if src_fig.exists():
+        dst_fig.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_fig, dst_fig)
+        print("COPIED overlay figure to", dst_fig)
     print("WROTE", OUT, len(L), "lines")
 
 
