@@ -1,0 +1,265 @@
+{
+  "candidate_passed": false,
+  "checks": {
+    "replication": {
+      "passed": true,
+      "criteria": [
+        {
+          "dataset": "DRIVE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.0030175661056352854,
+          "passed": true
+        },
+        {
+          "dataset": "DRIVE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "skel_precision",
+          "sign": "<0",
+          "value": -0.01466205314240628,
+          "passed": true
+        },
+        {
+          "dataset": "DRIVE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "cl_dice",
+          "sign": "<0",
+          "value": -0.0025822561694155088,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.005234040038236488,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "skel_precision",
+          "sign": "<0",
+          "value": -0.009422692283053076,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "cl_dice",
+          "sign": "<0",
+          "value": -0.005262661106309312,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.00235531180787798,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "skel_precision",
+          "sign": "<0",
+          "value": -0.006402200361214977,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "highB",
+          "ref": "M",
+          "metric": "cl_dice",
+          "sign": "<0",
+          "value": -0.0028343453169559054,
+          "passed": true
+        }
+      ]
+    },
+    "location": {
+      "passed": false,
+      "criteria": [
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "uniform",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.000173329143199012,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "uniform",
+          "metric": "cl_dice",
+          "sign": ">0",
+          "value": -0.0014515664075203303,
+          "passed": false
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "uniform",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.00029294595509615773,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "uniform",
+          "metric": "cl_dice",
+          "sign": ">0",
+          "value": 0.00011153689321866667,
+          "passed": true
+        }
+      ]
+    },
+    "frequency": {
+      "passed": false,
+      "criteria": [
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "spatial",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": -0.00033013175238011394,
+          "passed": false
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "spatial",
+          "metric": "cl_dice",
+          "sign": ">0",
+          "value": 0.005341346296933729,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "spatial",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": -7.739623499345982e-05,
+          "passed": false
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "spatial",
+          "metric": "cl_dice",
+          "sign": ">0",
+          "value": 0.0006953455029699851,
+          "passed": true
+        }
+      ]
+    },
+    "practical": {
+      "passed": false,
+      "criteria": [
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "M",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.0022770032913664467,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "M",
+          "metric": "cl_dice",
+          "sign": ">=0",
+          "value": -0.0030625750816226766,
+          "passed": false
+        },
+        {
+          "dataset": "CHASEDB1",
+          "arm": "line",
+          "ref": "M",
+          "metric": "f1",
+          "sign": ">=0",
+          "value": -0.00029938177611361715,
+          "passed": false
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "M",
+          "metric": "thin_dice",
+          "sign": ">0",
+          "value": 0.0014208328375129031,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "M",
+          "metric": "cl_dice",
+          "sign": ">=0",
+          "value": -0.00047353231984802456,
+          "passed": false
+        },
+        {
+          "dataset": "STARE",
+          "arm": "line",
+          "ref": "M",
+          "metric": "f1",
+          "sign": ">=0",
+          "value": 0.0007679691619748574,
+          "passed": true
+        }
+      ]
+    },
+    "quota": {
+      "passed": true,
+      "criteria": [
+        {
+          "dataset": "CHASEDB1",
+          "metric": "line_vs_random",
+          "sign": ">0",
+          "value": 130.5058177395202,
+          "passed": true
+        },
+        {
+          "dataset": "CHASEDB1",
+          "metric": "line_vs_center",
+          "sign": ">0",
+          "value": 93.53571428571429,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "metric": "line_vs_random",
+          "sign": ">0",
+          "value": 12.977008133036552,
+          "passed": true
+        },
+        {
+          "dataset": "STARE",
+          "metric": "line_vs_center",
+          "sign": ">0",
+          "value": 4.65,
+          "passed": true
+        }
+      ]
+    }
+  }
+}

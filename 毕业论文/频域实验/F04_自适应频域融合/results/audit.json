@@ -1,0 +1,131 @@
+{
+  "CHASEDB1": {
+    "images": 28,
+    "subjects": 14,
+    "history_values": 3640,
+    "max_history_error": 0.0,
+    "max_precision_residual": 1.0364972768961422e-16,
+    "equal_area_tie_splits": 256
+  },
+  "STARE": {
+    "images": 20,
+    "subjects": 20,
+    "history_values": 2600,
+    "max_history_error": 0.0,
+    "max_precision_residual": 1.0158974356189177e-16,
+    "equal_area_tie_splits": 163
+  },
+  "elapsed_seconds": 31.288657299999613,
+  "device": "cuda",
+  "tf32": false,
+  "arms": [
+    "A",
+    "B",
+    "M",
+    "split",
+    "cal",
+    "spatial",
+    "tied",
+    "band",
+    "switch",
+    "physical",
+    "global",
+    "tied_g",
+    "band_g"
+  ],
+  "diagnostic_arms": [
+    "band_projected"
+  ],
+  "pairs": {
+    "primary": [
+      [
+        "band",
+        "tied"
+      ],
+      [
+        "band",
+        "M"
+      ]
+    ],
+    "context": [
+      [
+        "band",
+        "A"
+      ],
+      [
+        "band",
+        "B"
+      ],
+      [
+        "band",
+        "spatial"
+      ],
+      [
+        "band",
+        "split"
+      ],
+      [
+        "band",
+        "global"
+      ],
+      [
+        "tied",
+        "M"
+      ],
+      [
+        "spatial",
+        "M"
+      ],
+      [
+        "global",
+        "M"
+      ]
+    ],
+    "features": [
+      [
+        "band_g",
+        "tied_g"
+      ],
+      [
+        "band_g",
+        "band"
+      ],
+      [
+        "tied_g",
+        "tied"
+      ]
+    ],
+    "physical": [
+      [
+        "switch",
+        "band"
+      ],
+      [
+        "physical",
+        "band"
+      ],
+      [
+        "physical",
+        "switch"
+      ],
+      [
+        "cal",
+        "split"
+      ]
+    ],
+    "diagnostic": [
+      [
+        "band_projected",
+        "band"
+      ],
+      [
+        "band_projected",
+        "tied"
+      ],
+      [
+        "band_projected",
+        "M"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "design": "af959b3246bb4949ac9630fefbacdfc3c9abe2045d86b296bc8cd6dba8571857",
+  "source_code": {
+    "run_hf.py": "9f25522d8c3722d6f80528b4fdf95b7e27abeb447810c397ab8c8c46c454806a",
+    "gate_hf.py": "325af3c5ced82aa9befbf1a17608cbfaf1a574c7905ced74537f20564856d01c",
+    "data_hf.py": "24062fd0fa8a189c26a928e055006e13e11813f162161822e8d86e292c5db490",
+    "quota.py": "42e5bd620f700dc0425588d56c36edbc418589a58541691ee740945c80554efe"
+  },
+  "dependencies": {
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/results/manifest.json": "09301a304d3b9f354c613686bf17a7d05a54eb562ead28558602c5e6b2080254",
+    "\u9891\u57df\u5b9e\u9a8c/F02_\u9ad8\u9891\u8bef\u5dee\u5f52\u56e0/results/audit.json": "2a2d10af9ee4fdad6be7f9a7478329ce0a1d9d6b120706a323a6f01925bcd0c1",
+    "\u9891\u57df\u5b9e\u9a8c/F03_\u7269\u7406\u9891\u7387\u6807\u5b9a/results/CHASEDB1_bands/audit.json": "c55e52ab46fbf430e350d15f8f4bc5a81b12ef269d2ee4820e81f2b75dbbb79d",
+    "\u9891\u57df\u5b9e\u9a8c/F03_\u7269\u7406\u9891\u7387\u6807\u5b9a/results/STARE_bands/audit.json": "ac32ed1d568e5cad71b24a8be77bd6d355e42ac9b632a4335d9beda314c13260",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/results/scores.csv": "b0af797f8fb403418f6766d0146838adad2509fc83995102198a1237943bdcde",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/results/views.json": "6444281e32c7d0ce38a9d29cd33b54e654b10ef5e22c1fa2ce8c2cb447f53d85",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/make_views.py": "5383dcdc3b78ee1eed8e6850c064d84ae612fa3f2bbfab583c3746b09c68cfce",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/measure.py": "b90017d0af7125cf20b5b8e4d9fb843fcd039ac843726aa7bd665863a66383ba",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/objectives.py": "a926cfdae9992d0c1f25368e304e3168caf483fe7c77f56029d9de6d0e899c6b",
+    "\u9891\u57df\u5b9e\u9a8c/F04b_\u5c3a\u5ea6\u6a21\u62df\u4e0e\u7ea0\u9519\u7a7a\u95f4/oracle.py": "16600b026908bd40f35500ef0a72444e2dced985a4a8869ab8129a7c0532c37a",
+    "\u9891\u57df\u5b9e\u9a8c/F04_\u81ea\u9002\u5e94\u9891\u57df\u878d\u5408/results/manifest.json": "c36b3a5e3672086199862eef0707819b45ba642aa4c231e81318720c7a102c39",
+    "\u9891\u57df\u5b9e\u9a8c/F04_\u81ea\u9002\u5e94\u9891\u57df\u878d\u5408/results/preparation.json": "ba2137b1ec5100c8b31717ec628df088a686ae5388f0cd62ef9a66c630a275ba",
+    "\u9891\u57df\u5b9e\u9a8c/F04_\u81ea\u9002\u5e94\u9891\u57df\u878d\u5408/results/scores.csv": "436245f150458540df233b363a42257e68a3d638e6ec33ee7d2e1ebc99c5e765",
+    "\u9891\u57df\u5b9e\u9a8c/F04_\u81ea\u9002\u5e94\u9891\u57df\u878d\u5408/prepare.py": "99f45b5f12f7b502c89669aa5a192a48ff56799c4b7dfcd59b1eb22e21576f82",
+    "\u9891\u57df\u5b9e\u9a8c/F04_\u81ea\u9002\u5e94\u9891\u57df\u878d\u5408/source_diagnostics.py": "001a96eee4eef0c75a4bc291b6ea538712ece9e95e3bdb6e4ebde27c133cb67b",
+    "\u9891\u57df\u5b9e\u9a8c/F03_\u7269\u7406\u9891\u7387\u6807\u5b9a/inputs.py": "6f6d99395951d74ff2ea72e7d4cdedf7abe2263a8b694e9dc8172c1c5f4c1117",
+    "\u9891\u57df\u5b9e\u9a8c/F02_\u9ad8\u9891\u8bef\u5dee\u5f52\u56e0/mechanism.py": "620643651b843501480f9e77cc4c28ac8e1a195c8c0afe590edf1a5155cf687f",
+    "\u9891\u57df\u5b9e\u9a8c/F01_\u9891\u5e26\u8d21\u732e\u5206\u89e3/band_probe.py": "7093155601eff85614acffe4a73c68d9f7be67e3a5f31b83b5c9f4b5f3c0f4c8",
+    "\u8def\u7ebf\u590d\u6838_20261228/evaluate.py": "93d770da2cafba247666459ec755941f7a1ed32fb29c661433a8800d311398b4",
+    "\u8def\u7ebf\u590d\u6838_20261228/boundary.py": "b3fb411f0a7be83bbeef55d8ae08b9e6c44537da790ee8301195d23829f3f2e7",
+    "\u9891\u57df\u5b9e\u9a8c/F03_\u7269\u7406\u9891\u7387\u6807\u5b9a/evaluate_f03.py": "7b5f27e34f9bfc068fea7a2833431ecc530598af608a00f76621306bd97a05b9"
+  },
+  "anchors": {
+    "rows": 432,
+    "by_dataset": {
+      "DRIVE": 240,
+      "CHASEDB1": 112,
+      "STARE": 80
+    },
+    "values": 2160,
+    "max_abs_error": 0.0
+  },
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "skimage": "0.26.0",
+  "seconds": {
+    "DRIVE": 8.850226100010332,
+    "CHASEDB1": 17.394728799990844,
+    "STARE": 5.191800299973693
+  }
+}

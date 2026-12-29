@@ -1,0 +1,33 @@
+{
+  "repository_head": "3a4c6c06b0c51c86d92481df05ef75c03cd0600e",
+  "frozen_design_commit": "6cba313f2b98454c4d197cec65d3f5662ea7141f",
+  "design_sha256": "ab37fd8f18f75be8492162f458c008443dd27afe53baef149b1f6c4d814a4ea3",
+  "code_sha256": {
+    "assess.py": "62e1814868babd8d29b1e45cc75dfea2592b4dd61e6278e141b1a84e63d4f9b2",
+    "assessment_stats.py": "e890a6f7e2e9877854d4c555ac755e46e6a2a11bfc86f72cb9556605f6e90633",
+    "fusion_model.py": "3a135b691acc929c043618eb01fe4ac27d94eb19f7fcb20107d38b49cf0872d4",
+    "prepare.py": "99f45b5f12f7b502c89669aa5a192a48ff56799c4b7dfcd59b1eb22e21576f82",
+    "source_diagnostics.py": "001a96eee4eef0c75a4bc291b6ea538712ece9e95e3bdb6e4ebde27c133cb67b",
+    "train.py": "ac1693658bae104e7317be07dab6da939675673bbaddcd0fd4a86654c522b460",
+    "verify.py": "bb0b1fff2743f01d352a934fc0d8f96c9b950cf11b7fe09c40b681a6f9d40e4b"
+  },
+  "results_sha256": {
+    "audit.json": "03571bdb699245ee802b546afcd3946d6b5e0bd5fc7b3652ab89d5f426843185",
+    "differences.csv": "23739b039b180b077f23b7eb4ded32b1dd08a50c612b7c41387c135ad6447a13",
+    "gate.json": "45f50a5641c75d5d78f0a37810e751f9bd16d20e9038873916453a807905a16f",
+    "gate_diagnostics.csv": "df1a09d5de5786c9b3e46dd638d5c32f50d7d87a968263d5ff3100481ff7f32e",
+    "head_timing.csv": "3c7de4cd0a2cba3dde5a53283cb4497e6f410cb938f661ac4e34f7f0f60276a9",
+    "macro.csv": "4f5f0c32c4eaca920c71c061b9f669e6f06622ea1dcbdb43d4d7f591751ac71d",
+    "paired.csv": "fb3e50aac159bf5e6b3342f14343fcc556ad98709a59bdfc0a37b06f06724592",
+    "preparation.json": "ba2137b1ec5100c8b31717ec628df088a686ae5388f0cd62ef9a66c630a275ba",
+    "primary.csv": "bc32cffd4b1a84b4d2c35d7323bf81b48628c40096a2e8a7786b3ea2b1aa83a2",
+    "scores.csv": "436245f150458540df233b363a42257e68a3d638e6ec33ee7d2e1ebc99c5e765",
+    "source_image.csv": "64f4d4e4ccf65bd89c1f7a44093a8403e24d7b65845c59e27ec35a84b214f4e2",
+    "source_paired.csv": "09010754165698106eb3a1e35c61567687c5f82c3f0f93ebae31f9231baabce7",
+    "subject.csv": "0b5a1ebdd21d83a6df33daad416b4003bf766cff30039a82fa4fc897ced9ce9e",
+    "ties.csv": "08471537fe5bea4a5571b0544ed123fec81a4aff0f6a2d9e6d14424b2d4966ef",
+    "training_audit.json": "67ed2e1b5afdbbc5ce84ba1b6f2c04b3884c0b62977c3c97e26c68079a969ae7",
+    "training_batches.csv": "53f48c44c7461662c95b6462a922e79cefaa6cdd27e133e1c264c9a7c1fd163f",
+    "training_losses.csv": "b1567f7ff9bb3d9d38705a5ee8a34cd5a9ee232454d67bb071bf3ca6a1fc3a44"
+  }
+}

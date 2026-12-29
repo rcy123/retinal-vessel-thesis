@@ -14,15 +14,42 @@
 | [F01](毕业论文/频域实验/F01_频带贡献分解/README.md) | 哪一段频带带来变化 | 分开替换低频与高频，报告[各组指标](毕业论文/频域实验/F01_频带贡献分解/results/macro.csv) |
 | [F02](毕业论文/频域实验/F02_高频误差归因/F02_高频收益与骨架误差归因.md) | 细血管获益为什么伴随骨架误差 | 等面积时仍有取舍，损失主要来自前景随之改变的位置。[配对统计](毕业论文/频域实验/F02_高频误差归因/results/summary.csv) |
 | [F03](毕业论文/频域实验/F03_物理频率标定/F03_物理频率标定必要性验证.md) | 需要精确标定视图和带宽吗 | 两域未同时达到预设标准。[视图对照](毕业论文/频域实验/F03_物理频率标定/results/views_primary.csv) · [带宽对照](毕业论文/频域实验/F03_物理频率标定/results/bands_primary.csv) |
-| [F04](毕业论文/频域实验/F04_自适应频域融合/研究方案.md) | 独立分频权重能否优于等参数空间门控 | 方案已冻结，尚无训练结果 |
+| [F04](毕业论文/频域实验/F04_自适应频域融合/F04_局部分频融合验证.md) | 独立分频权重能否优于等参数空间门控 | 未通过冻结筛选，门控趋于较细单视图。[主比较](毕业论文/频域实验/F04_自适应频域融合/results/primary.csv) |
+| [F04b](毕业论文/频域实验/F04b_尺度模拟与纠错空间/F04b_尺度模拟与纠错空间.md) | 调整两张输入图的尺度能否重现跨域取舍 | B 取原图时平均方向相符，最低倍率未通过。[诊断图](毕业论文/频域实验/F04b_尺度模拟与纠错空间/results/native.svg) · [复现](毕业论文/频域实验/F04b_尺度模拟与纠错空间/运行记录.md) |
+| [F04b2](毕业论文/频域实验/F04b2_高频选择性保留/F04b2_高频选择性保留.md) | 局部线状支持能否选对高频 | 三域重现全量高频的取舍。连续门控未通过，删去像素的排序值得进一步验证。[配对图](毕业论文/频域实验/F04b2_高频选择性保留/高频干预配对图.svg) · [复现](毕业论文/频域实验/F04b2_高频选择性保留/运行记录.md) |
 
-截至 2026-12-28，DRIVE 开发池用于训练，CHASEDB1 和 STARE 的结果属于探索性证据。HRF 保留为独立盲测。第一份标注为主，第二份用于敏感性分析。CHASEDB1 按人配对，STARE 按图配对。
+截至 2026-12-29，DRIVE 开发池用于训练，CHASEDB1 和 STARE 的结果属于探索性证据。HRF 保留为独立盲测。第一份标注为主，第二份用于敏感性分析。CHASEDB1 按人配对，STARE 按图配对。
 
-## 复现与版本
+## 项目目录
 
-1. 克隆完整仓库，保持 [udgw-framework](udgw-framework/) 与 [毕业论文](毕业论文/) 并列。框架安装与运行入口见 [README](udgw-framework/README.md) 和 [协议](udgw-framework/PROTOCOL.md)。
-2. 按各数据集的许可自行准备输入。按实验 12 的说明配置 `UDGW_ROOT` 和 `UDGW_DATA_ROOT`，在单独的工作副本生成训练权重与概率缓存。仅查看表格和报告无需运行训练。
-3. 按实验编号查看对应的运行记录和脚本。[F02 运行记录](毕业论文/频域实验/F02_高频误差归因/运行记录.md) 和 [F03 运行记录](毕业论文/频域实验/F03_物理频率标定/运行记录.md) 列出了复算条件。历史文档中的本机路径仅供示例。
-4. [历史实验](毕业论文/历史实验/) 保留早期决策和负结果。已停用的方案仅作记录。复现压缩包见[归档目录](毕业论文/复现包/)。框架沿用其[原许可证](udgw-framework/LICENSE)。
+| 位置 | 内容 |
+| --- | --- |
+| [毕业论文](毕业论文/) | 论文材料、参考资料、实验 12、F01–F04b2 及逐图统计。早期报告和复现包放在各自归档目录 |
+| [udgw-framework](udgw-framework/) | 可安装的 `udgw` 包、训练配置、实验工具和测试 |
+| `data/` | 本地探索数据，目录名为 `DRIVE`、`CHASEDB1`、`STARE` |
+| `udgw-framework/runs/` | 本地训练权重、概率图和历史运行记录 |
+| `udgw-framework/.venv/` | 本地 Python 环境 |
+
+## 本地运行与复现
+
+实验 12 及 F01–F03 的入口默认使用同级框架及项目根的 `data/`。可用 `UDGW_ROOT` 或 `UDGW_DATA_ROOT` 指向其他副本。可以按 [实验 12 复现说明](毕业论文/路线复核_20261228/README.md) 检查本地依赖和运行顺序。新检出的仓库需按各数据集许可准备数据，并依照 [框架说明](udgw-framework/README.md) 创建环境和安装依赖。
+
+在项目根目录执行以下 PowerShell 命令，可以检查 CUDA 以外的框架功能，并复核已保存的 F03 统计表。
+
+```powershell
+$py = (Resolve-Path 'udgw-framework/.venv/Scripts/python.exe').Path
+& $py -B -m pytest udgw-framework/tests
+& $py -B '毕业论文/频域实验/F03_物理频率标定/verify_f03.py'
+```
+
+直接使用训练框架时，在 `udgw-framework/` 下启动 CLI，以便相对路径 `configs/` 和 `runs/` 指向框架目录。
+
+```powershell
+$env:UDGW_DATA_ROOT = (Resolve-Path 'data').Path
+Push-Location 'udgw-framework'
+try { & $py -B -m udgw --help } finally { Pop-Location }
+```
+
+[F02](毕业论文/频域实验/F02_高频误差归因/运行记录.md) 和 [F03](毕业论文/频域实验/F03_物理频率标定/运行记录.md) 的运行记录保留原始复算条件。当前路径以本页和实验 12 说明为准。旧报告 07、08 的生成稿写入 `udgw-framework/runs/reports/`。历史证据更新工具需要明确传入 `--document` 工作副本。HRF 独立验证遵循保留的 [盲测方案](udgw-framework/PRE_REGISTRATION_HRF_BLIND.md)。框架沿用其[原许可证](udgw-framework/LICENSE)。
 
 本次归档保留了两个源仓库的提交历史。框架基准为 [f8bd68d](https://github.com/rcy123/retinal-vessel-thesis/commit/f8bd68d4c3090a9d6edbfb473d77e8c1453ae647)，频域实验截至 [6cba313](https://github.com/rcy123/retinal-vessel-thesis/commit/6cba313f2b98454c4d197cec65d3f5662ea7141f)。公开版省略原始图像、标注、叠加图、预测数组、模型权重、第三方论文全文及本地环境。逐图表中的编号对应公开数据集样本。历史图片的缺省位置已在文档中标明。

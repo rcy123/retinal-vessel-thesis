@@ -1,12 +1,25 @@
 """Generate paired five-fold scores without modifying the framework. Only non-blind RGBs are loaded."""
+import json
+import math
+import os
+import sys
+import time
 from pathlib import Path
-import os, sys, json, math, time
+
 import numpy as np
-HERE=Path(__file__).resolve().parent
-ROOT=Path(os.environ.get("UDGW_ROOT",HERE.parent.parent/"udgw-framework"))
-RUN=ROOT/"runs"
-CACHE=HERE/"cache"
-DOMAINS={"CHASEDB1":("0.3896",28),"STARE":("0.6712",20)}
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[1]
+ROOT = Path(os.environ.get("UDGW_ROOT") or PROJECT / "udgw-framework").expanduser().resolve()
+RUN = ROOT / "runs"
+CACHE = HERE / "cache"
+DOMAINS = {"CHASEDB1": ("0.3896", 28), "STARE": ("0.6712", 20)}
+
+_local_data = PROJECT / "data"
+_legacy_data = ROOT.parent / "paper" / "VesselSeg-Pytorch-master" / "dataset"
+_default_data = _legacy_data if not _local_data.is_dir() and _legacy_data.is_dir() else _local_data
+DATA = Path(os.environ.get("UDGW_DATA_ROOT") or _default_data).expanduser().resolve()
+
 def prep():
     for name in ("src","tools"): sys.path.insert(0,str(ROOT/name))
 def main():
@@ -18,12 +31,11 @@ def main():
     cv2.setNumThreads(1)
     device="cuda" if torch.cuda.is_available() else "cpu"
     print(device,torch.cuda.get_device_name(0) if device=='cuda' else 'cpu',flush=True)
-    data=Path(os.environ.get("UDGW_DATA_ROOT",ROOT.parent/"paper"/"VesselSeg-Pytorch-master"/"dataset"))
     CACHE.mkdir(exist_ok=True)
     meta=json.loads((RUN/"planb/m2_full/m2_full_results.json").read_text(encoding="utf8"))
     imgs={}
     for ds,(s,n) in DOMAINS.items():
-        idx=discover(data,ds)
+        idx=discover(DATA,ds)
         ids=sorted(idx.ids())
         with np.load(RUN/f"p2_cross/P2/{ds}/s_{s}/probs_ens.npz") as z:
             assert ids==list(z["image_ids"]) and len(ids)==n

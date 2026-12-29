@@ -1,7 +1,9 @@
 """Follow-up: double-annotation sensitivity and inference-only geometry controls."""
 from evaluate import *
+from itertools import repeat
+from predict import DATA
 from udgw.data import discover,load_rgb,load_mask
-DATA=Path(os.environ.get('UDGW_DATA_ROOT',ROOT.parent/'paper'/'VesselSeg-Pytorch-master'/'dataset'))
+
 def samples(ds,ids):
     if ds not in DOMAINS:raise ValueError(ds)
     index=discover(DATA,ds)
@@ -52,9 +54,9 @@ def main():
         gm=[geom_batch(g,f,k) for g in [gt,gt2]]
         for a in ['P2','M2']:
             pp=prob(ds,a+'full')
-            def one(i):
-                pred=proposals(pp[i],green[i],f[i],k)
-                ref1=gm[0][i][0];ref2=gm[1][i][0];b=pred['base'];c=np.count_nonzero
+            def one(i, scores, geometry):
+                pred=proposals(scores[i],green[i],f[i],k)
+                ref1=geometry[0][i][0];ref2=geometry[1][i][0];b=pred['base'];c=np.count_nonzero
                 diag=dict(dataset=ds,model=a,image_id=ids[i],subject=subs[i],
                    reviewer2_area_rel1=div(c(ref2),c(ref1)),inter_dice=div(2*c(ref1&ref2),c(ref1)+c(ref2)),
                    fp1_supported2=div(c(b&~ref1&ref2),c(b&~ref1)),fn1_absent2=div(c(~b&ref1&~ref2),c(~b&ref1)),
@@ -62,10 +64,10 @@ def main():
                 out=[]
                 for lab in (1,2):
                     for name,binary in pred.items():
-                        s=obs(gm[lab-1][i],binary,0.5)
+                        s=obs(geometry[lab-1][i],binary,0.5)
                         out.append(dict(dataset=ds,model=a,reader=lab,arm=name,image_id=ids[i],subject=subs[i],**s))
                 return diag,out
-            for diag,out in POOL.map(one,range(len(ids))):
+            for diag,out in POOL.map(one, range(len(ids)), repeat(pp), repeat(gm)):
                 annotations.append(diag);rows.extend(out)
             keys=list(rows[0])[6:]
             for lab in (1,2):

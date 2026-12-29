@@ -1,0 +1,28 @@
+{
+  "scipy": "1.18.1",
+  "design": "af959b3246bb4949ac9630fefbacdfc3c9abe2045d86b296bc8cd6dba8571857",
+  "code": {
+    "analyze_hf.py": "4ba5cda2350624e32534feab02725e6ea46218a36c50302429a737e4f05034ee",
+    "chart_hf.py": "bc8a0a6278fb6a0ea521216d5d97408e8d054f4e1c01fb0f875f49e90333a4fb",
+    "data_hf.py": "24062fd0fa8a189c26a928e055006e13e11813f162161822e8d86e292c5db490",
+    "gate_hf.py": "325af3c5ced82aa9befbf1a17608cbfaf1a574c7905ced74537f20564856d01c",
+    "posthoc_hf.py": "4c4ec14f2a217641653047d967920975a2c530e0c1faae791a24fd2ac85b4948",
+    "quota.py": "42e5bd620f700dc0425588d56c36edbc418589a58541691ee740945c80554efe",
+    "run_hf.py": "9f25522d8c3722d6f80528b4fdf95b7e27abeb447810c397ab8c8c46c454806a",
+    "test_gate_hf.py": "51a7f6f0a043aee43b454ae85ce8ce2fff0d15e0f995dc39070a805873e80d63",
+    "test_quota.py": "1af6d1d5028ac6c28311af8189c1765f5fef0ef8a33d50f90305e72cbfc0cfed",
+    "verify_hf.py": "46fb152e704eb643335dc595c209aef646875138444c849ce33eb21add078a19"
+  },
+  "results": {
+    "audit.json": "73f1c3a94a18b18158fd8ce3465b6e571358c196d969511010ce1370e1355f3d",
+    "decision.json": "258de96a541e1afef9352e07c2dbcd1227a4ec2bbe35aed5fd1c57fcbd91afda",
+    "gates.csv": "4ce757f1d91be3e444260dd8754d99b36ebafdda373052dde67a2e2fcec59d39",
+    "paired.csv": "7bee6eeb5a9c8d9aa9d2d6bf089d36b6b7c423ed0be653d77195f743f65d335c",
+    "primary.csv": "1a3e0c87c29407aab41545b9332103e794334750cdcfa695d1f423dc28972403",
+    "quota_subjects.csv": "08d7625823e8cc3bb4f60d8844024e136485cdb2df08363166faf128199542b7",
+    "quota_summary.csv": "d0873104d66e6514f310c23f431ca035749329c9cce38d78cc2156975061c813",
+    "scores.csv": "e3dd4e86bca318cfddbde94e8bf6a611aada821085968af7e2b29b1a622e466d",
+    "selection.csv": "c0d8256ceeeeecba15018079fd752dbcd28f8a0739a1d54084e07d9197dde598",
+    "subjects.csv": "3c7b4946b035da65f2fe168349dbda4a3e4781e8f17c1f4a2de4b7c9253c3979"
+  }
+}

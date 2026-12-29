@@ -1,26 +1,31 @@
-"""Idempotently update 毕业论文/01_证据与核实记录.md §1 with P0/P1/P2/Module B verified facts.
+"""Update a specified copy of the historical P0/P1/P2/Module B evidence log.
 
 All numbers read from result JSONs; section delimited by markers so re-running updates in place.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from pathlib import Path
 
+RUNS = Path(__file__).resolve().parents[1] / "runs"
 BEG = "<!-- AUTO_EVIDENCE_P0_P1_P2_MB_BEGIN -->"
 END = "<!-- AUTO_EVIDENCE_P0_P1_P2_MB_END -->"
 
 
 def main() -> int:
-    import sys
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--document", type=Path, required=True, help="Working copy of the historical evidence log")
+    doc_path = parser.parse_args().document
     sys.stdout.reconfigure(encoding="utf-8")
-    p0 = json.loads(Path("runs/p0_fov_audit/summary.json").read_text(encoding="utf-8"))
-    p1doc = json.loads(Path("runs/p1_scale/p1_analysis.json").read_text(encoding="utf-8"))
+    p0 = json.loads((RUNS / "p0_fov_audit/summary.json").read_text(encoding="utf-8"))
+    p1doc = json.loads((RUNS / "p1_scale/p1_analysis.json").read_text(encoding="utf-8"))
     p1 = p1doc["p1"]
-    g1 = json.loads(Path("runs/g1_analysis.json").read_text(encoding="utf-8"))["p2_and_g1"]
-    mb = json.loads(Path("runs/module_b/module_b_results.json").read_text(encoding="utf-8"))
-    mb_p2_path = Path("runs/module_b/module_b_on_p2.json")
+    g1 = json.loads((RUNS / "g1_analysis.json").read_text(encoding="utf-8"))["p2_and_g1"]
+    mb = json.loads((RUNS / "module_b/module_b_results.json").read_text(encoding="utf-8"))
+    mb_p2_path = RUNS / "module_b/module_b_on_p2.json"
     mb_p2 = json.loads(mb_p2_path.read_text(encoding="utf-8")) if mb_p2_path.exists() else None
 
     L = [BEG, "", "### 1.13 P0：无 FOV 样本视野掩码修复与光学几何核实（2026-12-24）`[实测：runs/p0_fov_audit/summary.json]`", ""]
@@ -93,7 +98,6 @@ def main() -> int:
     L.append(END)
 
     block = "\n".join(L)
-    doc_path = Path("D:/undergraduate_files/毕业论文/01_证据与核实记录.md")
     text = doc_path.read_text(encoding="utf-8")
     if BEG in text and END in text:
         pre = text[: text.index(BEG)]
@@ -101,9 +105,11 @@ def main() -> int:
         text = pre + block + post
     else:
         marker = "## 2. 竞品核实"
+        if marker not in text:
+            parser.error(f"Could not find the evidence section in {doc_path}")
         text = text.replace(marker, block + "\n\n" + marker, 1)
     doc_path.write_text(text, encoding="utf-8")
-    print("updated 01_证据与核实记录.md with P0/P1/P2/Module B section, chars added:", len(block))
+    print(f"Updated {doc_path} with {len(block)} characters of historical evidence")
     return 0
 
 

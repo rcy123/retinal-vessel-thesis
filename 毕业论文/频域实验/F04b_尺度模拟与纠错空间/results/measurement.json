@@ -1,0 +1,10 @@
+{
+  "seconds": 11.275615599995945,
+  "code": {
+    "make_views.py": "5383dcdc3b78ee1eed8e6850c064d84ae612fa3f2bbfab583c3746b09c68cfce",
+    "measure.py": "b90017d0af7125cf20b5b8e4d9fb843fcd039ac843726aa7bd665863a66383ba",
+    "oracle.py": "16600b026908bd40f35500ef0a72444e2dced985a4a8869ab8129a7c0532c37a",
+    "objectives.py": "a926cfdae9992d0c1f25368e304e3168caf483fe7c77f56029d9de6d0e899c6b"
+  },
+  "loss_device": "cuda"
+}

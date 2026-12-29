@@ -1,26 +1,28 @@
 """Generate thesis workspace report 07 for P0 / P1 / Module B (phase-complete results).
 
 All numeric table cells and cited metrics are formatted directly from result JSONs.
-Writes D:/undergraduate_files/毕业论文/07_跨域尺度频率对齐_P0_P1_阶段记录.md and copies figures to 实验图/.
+Writes a report and its figures under runs/reports/p1_mb/.
 """
 
 from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
-THESIS = Path("D:/undergraduate_files/毕业论文")
-FIGDIR = THESIS / "实验图"
+FRAMEWORK = Path(__file__).resolve().parents[1]
+REPORT_DIR = FRAMEWORK / "runs" / "reports" / "p1_mb"
+FIGDIR = REPORT_DIR / "实验图"
 
 
 def main() -> int:
-    sys_enc = __import__("sys").stdout.reconfigure(encoding="utf-8")
-    FIGDIR.mkdir(parents=True, exist_ok=True)
-    p1_full = json.loads(Path("runs/p1_scale/p1_analysis.json").read_text(encoding="utf-8"))
+    sys.stdout.reconfigure(encoding="utf-8")
+    p1_full = json.loads((FRAMEWORK / "runs/p1_scale/p1_analysis.json").read_text(encoding="utf-8"))
     p1 = p1_full["p1"]
-    mb = json.loads(Path("runs/module_b/module_b_results.json").read_text(encoding="utf-8"))
-    p0 = json.loads(Path("runs/p0_fov_audit/summary.json").read_text(encoding="utf-8"))
+    mb = json.loads((FRAMEWORK / "runs/module_b/module_b_results.json").read_text(encoding="utf-8"))
+    p0 = json.loads((FRAMEWORK / "runs/p0_fov_audit/summary.json").read_text(encoding="utf-8"))
+    FIGDIR.mkdir(parents=True, exist_ok=True)
 
     # copy figures into thesis folder for self-contained archive
     fig_files = [
@@ -29,8 +31,9 @@ def main() -> int:
         ("runs/p0_fov_audit/overlays/HRF_healthy_01_h_overlay.png", "p0_hrf_fov_overlay_example.png"),
         ("runs/p0_fov_audit/overlays/STARE_im0001_overlay.png", "p0_stare_official_vs_optical_circle.png"),
     ]
-    for src, dst in fig_files:
-        if Path(src).exists():
+    for relative_path, dst in fig_files:
+        src = FRAMEWORK / relative_path
+        if src.exists():
             shutil.copy2(src, FIGDIR / dst)
 
     L: list[str] = []
@@ -189,7 +192,7 @@ def main() -> int:
     L.append("- 全部结果回传本地后，由 `tools/analyze_module_a.py` 自动生成 G1 判决、归因阶梯与模块 A 检验报告（下一篇实验记录 `08`）。")
     L.append("")
 
-    out = THESIS / "07_跨域尺度频率对齐_P0_P1_阶段记录.md"
+    out = REPORT_DIR / "07_跨域尺度频率对齐_P0_P1_阶段记录.md"
     out.write_text("\n".join(L), encoding="utf-8")
     print("wrote", out, "lines:", len(L))
     return 0

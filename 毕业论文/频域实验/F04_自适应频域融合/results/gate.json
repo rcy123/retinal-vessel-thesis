@@ -1,0 +1,101 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "dataset": "CHASEDB1",
+      "ref": "tied",
+      "metric": "f1",
+      "mean": 1.67222444487953e-06,
+      "criterion": ">= 0",
+      "passed": true
+    },
+    {
+      "dataset": "CHASEDB1",
+      "ref": "tied",
+      "metric": "cl_dice",
+      "mean": -2.5950119728640475e-05,
+      "criterion": ">= 0",
+      "passed": false
+    },
+    {
+      "dataset": "CHASEDB1",
+      "ref": "tied",
+      "metric": "thin_dice",
+      "mean": -1.2142407186071275e-07,
+      "criterion": "> 0",
+      "passed": false
+    },
+    {
+      "dataset": "CHASEDB1",
+      "ref": "M",
+      "metric": "f1",
+      "mean": -0.004219056423648666,
+      "criterion": ">= 0",
+      "passed": false
+    },
+    {
+      "dataset": "CHASEDB1",
+      "ref": "M",
+      "metric": "cl_dice",
+      "mean": -0.01438675452327193,
+      "criterion": ">= 0",
+      "passed": false
+    },
+    {
+      "dataset": "CHASEDB1",
+      "ref": "M",
+      "metric": "thin_dice",
+      "mean": 0.005219206531909619,
+      "criterion": "> 0",
+      "passed": true
+    },
+    {
+      "dataset": "STARE",
+      "ref": "tied",
+      "metric": "f1",
+      "mean": 1.0661998252614602e-05,
+      "criterion": ">= 0",
+      "passed": true
+    },
+    {
+      "dataset": "STARE",
+      "ref": "tied",
+      "metric": "cl_dice",
+      "mean": 4.520369474170227e-06,
+      "criterion": ">= 0",
+      "passed": true
+    },
+    {
+      "dataset": "STARE",
+      "ref": "tied",
+      "metric": "thin_dice",
+      "mean": 9.254545727749308e-06,
+      "criterion": "> 0",
+      "passed": true
+    },
+    {
+      "dataset": "STARE",
+      "ref": "M",
+      "metric": "f1",
+      "mean": 0.00016164179495315457,
+      "criterion": ">= 0",
+      "passed": true
+    },
+    {
+      "dataset": "STARE",
+      "ref": "M",
+      "metric": "cl_dice",
+      "mean": -0.004543320541411022,
+      "criterion": ">= 0",
+      "passed": false
+    },
+    {
+      "dataset": "STARE",
+      "ref": "M",
+      "metric": "thin_dice",
+      "mean": 0.0025586640177110596,
+      "criterion": "> 0",
+      "passed": true
+    }
+  ]
+}

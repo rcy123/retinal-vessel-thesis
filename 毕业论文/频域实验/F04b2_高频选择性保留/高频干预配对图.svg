@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="804" viewBox="0 0 1160 804" role="img">
+<title>第一标注下不同高频干预相对双尺度均值的变化</title>
+<rect width="1160" height="804" fill="white"/>
+<g font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<text x="36" y="39" fill="#506A7D" font-size="17" font-weight="600" text-anchor="start">F04b2   /   跨尺度高频选择</text>
+<text x="36" y="85" fill="#15324B" font-size="31" font-weight="700" text-anchor="start">细血管收益与骨架表现</text>
+<text x="36" y="120" fill="#506A7D" font-size="18" font-weight="400" text-anchor="start">相对双尺度均值 M 的配对差，单位为百分点。第一标注，固定阈值 0.5。</text>
+<text x="414" y="166" fill="#15324B" font-size="21" font-weight="600" text-anchor="middle">细血管 Dice</text>
+<text x="860" y="166" fill="#15324B" font-size="21" font-weight="600" text-anchor="middle">clDice</text>
+<text x="36" y="204" fill="#506A7D" font-size="17" font-weight="600" text-anchor="start">CHASEDB1   ·   14 人</text>
+<rect x="24" y="307" width="1112" height="36" rx="4" fill="#E8F5F5"/>
+<line x1="36.00" y1="381" x2="1124.00" y2="381" stroke="#CAD7DF" stroke-width="1" stroke-linecap="round"/>
+<line x1="273.57" y1="220" x2="273.57" y2="422" stroke="#8097A6" stroke-width="1.5" stroke-linecap="round"/>
+<text x="273.57142857142856" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="367.86" y1="220" x2="367.86" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="367.85714285714283" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.2</text>
+<line x1="462.14" y1="220" x2="462.14" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="462.1428571428571" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.4</text>
+<line x1="556.43" y1="220" x2="556.43" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="556.4285714285713" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.6</text>
+<text x="36" y="251" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">全部换入 B 高频</text>
+<line x1="483.81" y1="245" x2="561.12" y2="245" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="520.32" cy="245" r="5" fill="#506A7D"/>
+<text x="674" y="251" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.523</text>
+<text x="36" y="291" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">等强度统一减弱</text>
+<line x1="352.12" y1="285" x2="394.12" y2="285" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="372.74" cy="285" r="5" fill="#506A7D"/>
+<text x="674" y="291" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.210</text>
+<text x="36" y="331" fill="#096F82" font-size="17" font-weight="600" text-anchor="start">线状门控</text>
+<line x1="361.54" y1="325" x2="400.20" y2="325" stroke="#096F82" stroke-width="2" stroke-linecap="round"/>
+<circle cx="380.92" cy="325" r="5" fill="#096F82"/>
+<text x="674" y="331" fill="#096F82" font-size="16" font-weight="600" text-anchor="end">+0.228</text>
+<text x="36" y="371" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">同权重空间融合</text>
+<line x1="363.26" y1="365" x2="427.76" y2="365" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="396.48" cy="365" r="5" fill="#506A7D"/>
+<text x="674" y="371" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.261</text>
+<text x="36" y="411" fill="#A44D14" font-size="17" font-weight="600" text-anchor="start">定额排序（事后）</text>
+<line x1="393.91" y1="405" x2="428.96" y2="405" stroke="#A44D14" stroke-width="2" stroke-linecap="round"/>
+<circle cx="412.35" cy="405" r="5" fill="#A44D14"/>
+<text x="674" y="411" fill="#A44D14" font-size="16" font-weight="600" text-anchor="end">+0.294</text>
+<line x1="720.38" y1="220" x2="720.38" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="720.3846153846154" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−1</text>
+<line x1="783.85" y1="220" x2="783.85" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="783.8461538461538" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.75</text>
+<line x1="847.31" y1="220" x2="847.31" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="847.3076923076924" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.5</text>
+<line x1="910.77" y1="220" x2="910.77" y2="422" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="910.7692307692308" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.25</text>
+<line x1="974.23" y1="220" x2="974.23" y2="422" stroke="#8097A6" stroke-width="1.5" stroke-linecap="round"/>
+<text x="974.2307692307693" y="212" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="815.10" y1="245" x2="867.03" y2="245" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="840.64" cy="245" r="5" fill="#506A7D"/>
+<text x="1119" y="251" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.526</text>
+<line x1="917.26" y1="285" x2="947.58" y2="285" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="933.34" cy="285" r="5" fill="#506A7D"/>
+<text x="1119" y="291" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.161</text>
+<line x1="874.90" y1="325" x2="920.54" y2="325" stroke="#096F82" stroke-width="2" stroke-linecap="round"/>
+<circle cx="896.49" cy="325" r="5" fill="#096F82"/>
+<text x="1119" y="331" fill="#096F82" font-size="16" font-weight="600" text-anchor="end">−0.306</text>
+<line x1="712.56" y1="365" x2="809.24" y2="365" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="760.90" cy="365" r="5" fill="#506A7D"/>
+<text x="1119" y="371" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.840</text>
+<line x1="976.02" y1="405" x2="1003.28" y2="405" stroke="#A44D14" stroke-width="2" stroke-linecap="round"/>
+<circle cx="989.38" cy="405" r="5" fill="#A44D14"/>
+<text x="1119" y="411" fill="#A44D14" font-size="16" font-weight="600" text-anchor="end">+0.060</text>
+<text x="36" y="467" fill="#506A7D" font-size="17" font-weight="600" text-anchor="start">STARE   ·   20 图</text>
+<rect x="24" y="570" width="1112" height="36" rx="4" fill="#E8F5F5"/>
+<line x1="36.00" y1="644" x2="1124.00" y2="644" stroke="#CAD7DF" stroke-width="1" stroke-linecap="round"/>
+<line x1="273.57" y1="483" x2="273.57" y2="685" stroke="#8097A6" stroke-width="1.5" stroke-linecap="round"/>
+<text x="273.57142857142856" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="367.86" y1="483" x2="367.86" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="367.85714285714283" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.2</text>
+<line x1="462.14" y1="483" x2="462.14" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="462.1428571428571" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.4</text>
+<line x1="556.43" y1="483" x2="556.43" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="556.4285714285713" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0.6</text>
+<text x="36" y="514" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">全部换入 B 高频</text>
+<line x1="342.95" y1="508" x2="423.85" y2="508" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="384.61" cy="508" r="5" fill="#506A7D"/>
+<text x="674" y="514" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.236</text>
+<text x="36" y="554" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">等强度统一减弱</text>
+<line x1="311.11" y1="548" x2="339.63" y2="548" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="326.74" cy="548" r="5" fill="#506A7D"/>
+<text x="674" y="554" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.113</text>
+<text x="36" y="594" fill="#096F82" font-size="17" font-weight="600" text-anchor="start">线状门控</text>
+<line x1="321.38" y1="588" x2="358.26" y2="588" stroke="#096F82" stroke-width="2" stroke-linecap="round"/>
+<circle cx="340.55" cy="588" r="5" fill="#096F82"/>
+<text x="674" y="594" fill="#096F82" font-size="16" font-weight="600" text-anchor="end">+0.142</text>
+<text x="36" y="634" fill="#506A7D" font-size="17" font-weight="400" text-anchor="start">同权重空间融合</text>
+<line x1="293.60" y1="628" x2="384.29" y2="628" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="344.20" cy="628" r="5" fill="#506A7D"/>
+<text x="674" y="634" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">+0.150</text>
+<text x="36" y="674" fill="#A44D14" font-size="17" font-weight="600" text-anchor="start">定额排序（事后）</text>
+<line x1="316.79" y1="668" x2="353.64" y2="668" stroke="#A44D14" stroke-width="2" stroke-linecap="round"/>
+<circle cx="335.92" cy="668" r="5" fill="#A44D14"/>
+<text x="674" y="674" fill="#A44D14" font-size="16" font-weight="600" text-anchor="end">+0.132</text>
+<line x1="720.38" y1="483" x2="720.38" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="720.3846153846154" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−1</text>
+<line x1="783.85" y1="483" x2="783.85" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="783.8461538461538" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.75</text>
+<line x1="847.31" y1="483" x2="847.31" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="847.3076923076924" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.5</text>
+<line x1="910.77" y1="483" x2="910.77" y2="685" stroke="#DDE6EB" stroke-width="1" stroke-linecap="round"/>
+<text x="910.7692307692308" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">−0.25</text>
+<line x1="974.23" y1="483" x2="974.23" y2="685" stroke="#8097A6" stroke-width="1.5" stroke-linecap="round"/>
+<text x="974.2307692307693" y="475" fill="#506A7D" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<line x1="869.87" y1="508" x2="934.17" y2="508" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="902.28" cy="508" r="5" fill="#506A7D"/>
+<text x="1119" y="514" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.283</text>
+<line x1="943.43" y1="548" x2="973.91" y2="548" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="959.38" cy="548" r="5" fill="#506A7D"/>
+<text x="1119" y="554" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.059</text>
+<line x1="943.51" y1="588" x2="980.89" y2="588" stroke="#096F82" stroke-width="2" stroke-linecap="round"/>
+<circle cx="962.21" cy="588" r="5" fill="#096F82"/>
+<text x="1119" y="594" fill="#096F82" font-size="16" font-weight="600" text-anchor="end">−0.047</text>
+<line x1="906.63" y1="628" x2="977.08" y2="628" stroke="#506A7D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="944.56" cy="628" r="5" fill="#506A7D"/>
+<text x="1119" y="634" fill="#506A7D" font-size="16" font-weight="600" text-anchor="end">−0.117</text>
+<line x1="941.66" y1="668" x2="975.51" y2="668" stroke="#A44D14" stroke-width="2" stroke-linecap="round"/>
+<circle cx="959.04" cy="668" r="5" fill="#A44D14"/>
+<text x="1119" y="674" fill="#A44D14" font-size="16" font-weight="600" text-anchor="end">−0.060</text>
+<line x1="36.00" y1="712" x2="1124.00" y2="712" stroke="#CAD7DF" stroke-width="1" stroke-linecap="round"/>
+<text x="36" y="747" fill="#506A7D" font-size="16" font-weight="400" text-anchor="start">点为配对均差，横线为按主体自举的 95% 区间。两列刻度不同，竖直深色线表示零。</text>
+<text x="36" y="777" fill="#A44D14" font-size="16" font-weight="400" text-anchor="start">橙色行只描述分别保留一半新增和删去像素的结果，不参与原方案的主判断。</text>
+</g></svg>

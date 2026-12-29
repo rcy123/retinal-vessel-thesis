@@ -19,7 +19,7 @@ from udgw.metrics import evaluate_image  # noqa: E402
 from udgw.stats import bootstrap_ci, holm_adjust, paired_test  # noqa: E402
 from cross_scale_eval import threshold_for_spec_fast  # noqa: E402
 
-OUT = ROOT.parent / "毕业论文" / "08_跨域尺度频率对齐_模块A与模块B_最终实验记录与结论.md"
+OUT = ROOT / "runs" / "reports" / "08_跨域尺度频率对齐_模块A与模块B_最终实验记录与结论.md"
 
 
 def jload(rel: str):
@@ -484,6 +484,7 @@ def main() -> None:
     w("5. **可视化放在盲测后**：盲测前不看任何 HRF 预测图；盲测完成后统一绘制叠加图与失败案例用于论文讨论和局限性章节。")
     w("")
 
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"WROTE {OUT} ({len(L)} lines)")
     print(f"Module A formal verdict: {m1_verdict}; G1 mspec verdict: {g1m['verdict']}")

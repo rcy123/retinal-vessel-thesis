@@ -4,14 +4,14 @@
 
 ## 运行
 
-Windows PowerShell 下在本文件所在目录执行。模型前向使用项目虚拟环境，环境变量可按实际路径设置。整套流程会在当前实验目录写入或更新同名结果，建议保留首轮数据并在空目录复算。cache 内同名的 npy 和 json 都存在时复用预测。若换权重请用新目录。
+在 Windows PowerShell 中进入本文件所在目录。默认使用项目根目录的 `udgw-framework` 和 `data`，数据目录应直接包含 CHASEDB1、STARE 和 DRIVE 子目录。可以用 `UDGW_ROOT`、`UDGW_DATA_ROOT` 分别指定其他框架和数据目录。旧版分散目录的现有数据路径仍可作为后备。
+
+整套流程会在实验目录写入或更新同名结果，请保留首轮数据并在独立工作副本中复算。`cache` 内同名的 `.npy` 和 `.json` 均存在时会复用预测。更换权重时请使用新的实验目录。
 
 ~~~powershell
-$env:UDGW_ROOT='D:\undergraduate_files\udgw-framework'
-$env:UDGW_DATA_ROOT='D:\undergraduate_files\paper\VesselSeg-Pytorch-master\dataset'
 $env:PYTHONUTF8='1'
 $env:ROUTE_CPU='4'
-$py=Join-Path $env:UDGW_ROOT '.venv\Scripts\python.exe'
+$py=Join-Path (Resolve-Path '..\..\udgw-framework') '.venv\Scripts\python.exe'
 foreach($step in 'predict','evaluate','boundary','controls_predict','controls','ranking','generic','area','fusion','audit'){
     & $py -B -u "$step.py"
     if($LASTEXITCODE -ne 0){throw "$step failed"}

@@ -1,0 +1,18 @@
+{
+  "plan": "224260aed19db528bcf951b4d95c8943c711f6efacd38403ea166dd2a8833c07",
+  "quota_checks": 1872,
+  "inputs": {
+    "scores.csv": "e3dd4e86bca318cfddbde94e8bf6a611aada821085968af7e2b29b1a622e466d",
+    "selection.csv": "c0d8256ceeeeecba15018079fd752dbcd28f8a0739a1d54084e07d9197dde598",
+    "audit.json": "73f1c3a94a18b18158fd8ce3465b6e571358c196d969511010ce1370e1355f3d"
+  },
+  "code": {
+    "posthoc_hf.py": "4c4ec14f2a217641653047d967920975a2c530e0c1faae791a24fd2ac85b4948",
+    "analyze_hf.py": "4ba5cda2350624e32534feab02725e6ea46218a36c50302429a737e4f05034ee"
+  },
+  "results": {
+    "paired.csv": "eb33331e52b1671b3c4d499ecb463c316069ae6ce64c8e6c657673e6f8208fa0",
+    "scores.csv": "655c93c84b1890e9dc957d819be7857f2fa38b1dc863c54fc6c15d90f5572ddf",
+    "subjects.csv": "305c42efb6e2e701aaccaa4f7fb790520904dd39d2666ac636181eccb649b26f"
+  }
+}
