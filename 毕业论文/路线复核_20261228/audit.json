@@ -1,0 +1,79 @@
+{
+  "python": "3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]",
+  "torch": "2.9.1+cu128",
+  "sklearn": "1.10.0",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "scipy": "1.18.1",
+  "skimage": "0.26.0",
+  "main": {
+    "groups": 52,
+    "detail_rows": 1248,
+    "comparisons": 32
+  },
+  "controls": {
+    "groups": 120,
+    "detail_rows": 2880,
+    "comparisons": 1904
+  },
+  "rank": {
+    "groups": 32,
+    "detail_rows": 768,
+    "comparisons": 140
+  },
+  "boundary": {
+    "groups": 120,
+    "detail_rows": 2880,
+    "comparisons": 552
+  },
+  "generic": {
+    "groups": 72,
+    "detail_rows": 1728,
+    "comparisons": 816
+  },
+  "area": {
+    "groups": 92,
+    "detail_rows": 2208,
+    "comparisons": 368
+  },
+  "gpu_conditions": 20,
+  "gpu_folds_images": 2400,
+  "timed_inference_s": 532.734694480896,
+  "framework_commit": "f8bd68d4c3090a9d6edbfb473d77e8c1453ae647",
+  "sha256": {
+    "area_image.csv": "644a13c3cd58b0b4dc1c46b2303b105877fb5ace953315c72cbee0b25f077b20",
+    "area_macro.csv": "af94a7f2717f247c295d9283ac0f0177cec89db1bf84594159f70a9e42795dcb",
+    "area_paired.csv": "cd27f49df07581ac2bb79bef3edf4f1c098a973660ca773e03b26a39b72ecb88",
+    "boundary_image.csv": "a32cab827540156ab90a215bf1dbfb3bf240c42c6c5ad37975e7471ecdf58d9d",
+    "boundary_macro.csv": "703cecca2a3cae7fd5b105a7bac2dc18f2c0863ad9ae6313b36cc21c571bf69d",
+    "boundary_paired.csv": "8a8211d1ffae1ed002cf1a2da52ecbcf2e9a49d1ee509cd64a37fea4aa6e44cc",
+    "controls_image.csv": "ff2c2c6980a17d1f7127d9556b0cbaa9b0d68529cb4e9848cc479ea26009dd91",
+    "controls_macro.csv": "d8f40ec6365d31baf18108c822a212954a21f794c9536f11915bf31cf0927bf8",
+    "controls_paired.csv": "4644c4425c8eb480ad08e1784632176b324f282d26e6dcafd3ede897240809e4",
+    "drive_oof.csv": "63ffdfbc530f658683c027922c5a9d6f9a460221e6759fd3787c1a623e18cf9a",
+    "generic_image.csv": "9041fa29e0dee7cbe8394f61fa1380af937c5ad82cb91e975fb909d90b94d459",
+    "generic_macro.csv": "c6f0b5ac16980949b2f9429d528ebca0360058f894a7dbe2d60433eeaeac32ac",
+    "generic_paired.csv": "c58c0e3885e4eb7263d3b28d07a59b79ea2d901a8a5431598faff59e1123f7e8",
+    "main_image.csv": "b0852521f41b960b2e3eb77a614a3d63973d11b88e22352977c965134271f70b",
+    "main_macro.csv": "2474725434bc35a0521769243d373b9b2e5366b443b02372bbd27ce239a0162d",
+    "main_paired.csv": "19af5466a0d57e18e2e9a09cb0ab52a257b55514ed80481cad35d8c63b462e16",
+    "rank_image.csv": "9ad47e5c2e9112bd61f85f0af0925195d2509600cffd3a2325c74458dab363b9",
+    "rank_macro.csv": "4e810219595f6ec9d041df0d3a6973ad88b4f440e173033dc92e25abfbb8d183",
+    "rank_paired.csv": "088c4361c73ba1ee4f16dcde3fc7d57f34b639e1161d32dae71f02d8f8e2a615",
+    "readers.csv": "7ca4db9fbc192673d616b234e04262be56f2eb7006321d1dda86ee856e72355e",
+    "area.py": "918b55424dda5427d7fcfbe02c32b034ff7d7330cdab1a4006b2a4295c2cadbf",
+    "audit.py": "87c5fc5fbb2e418548c125518154eeef643eb9bfa1f62aa8c678a86b04515234",
+    "boundary.py": "49256a2f623374a0eaa6ece8fe1fcbb148846d3ebc475e57d757e3b877404d26",
+    "controls.py": "abc0d5c79da3beae28ff011bdf5a2de8bed5872de867686a239e4a056e2b98b0",
+    "controls_predict.py": "0128c7942c99181d6980aceeefdf0c21df2d23f92df8a8245e5f642a32718de9",
+    "evaluate.py": "93d770da2cafba247666459ec755941f7a1ed32fb29c661433a8800d311398b4",
+    "fusion.py": "9899aba72c4bc6adf609bcca585b5cccfdc74db7021f5b9022ee7768f2cf8f26",
+    "generic.py": "99422122ff8fa52a335839df66b1b43c156518019f51d7e2a3f895d90d606d94",
+    "predict.py": "632a633027679c7265bd09f65fa4727b83486c016b3b976117a7979e8c15ea1f",
+    "ranking.py": "144e4d6f3d2a6e1906116d37a1b197b14308c2c5f61f59cfa058637ee0c9b68d",
+    "report_build.py": "2fc259a70a09515c32e8cdb88a6ceea4576ea1ced41d9589646d9ac18ce94d42",
+    "plan.md": "79504917e9f7ac87151ee2a589e8740871f5642329c5c40bc3b96fb3f9b503a3",
+    "extension.md": "09b42a6460f0d7892a7e7d3d90200f06df68927a3ba29d66aa50a8b829227f47",
+    "controls.md": "3b7bc6bdea755c975cc5b71ff530fd511414d86a33a9ea42cffe6ddae4dbd7bc"
+  }
+}
