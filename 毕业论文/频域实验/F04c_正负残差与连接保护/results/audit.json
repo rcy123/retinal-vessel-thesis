@@ -1,0 +1,19 @@
+{
+  "rule": "free_core_21",
+  "frozen": "5a19eb51601689301628a2b729f1f133cfb0c45c2743d77cd9ec5fac79b2233c",
+  "script": "22308049901ac540554996f4f7432b3143196b1c3d7f27133b4f4c16d4f2a966",
+  "workers": 3,
+  "seconds": {
+    "DRIVE": 7.48255529999733,
+    "CHASEDB1": 14.86116219998803,
+    "STARE": 4.598906200029887
+  },
+  "anchors": {
+    "n": 13728,
+    "max_abs_error": 0.0
+  },
+  "files": {
+    "connectivity.csv": "8099d3e02cdafe5d6d84d3c399afc6a6637966de8939c961aa2087753f36f7f8",
+    "scores.csv": "09bf3aeb5ba1b9a101c259679ff353e44f4dca8aebaa1db8733915ff82bfce16"
+  }
+}

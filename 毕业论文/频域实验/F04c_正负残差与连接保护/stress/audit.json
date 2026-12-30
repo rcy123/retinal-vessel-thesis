@@ -1,0 +1,17 @@
+{
+  "rule": "free_core_21",
+  "seconds": 26.535139199986588,
+  "workers": 3,
+  "frozen_sha256": "5a19eb51601689301628a2b729f1f133cfb0c45c2743d77cd9ec5fac79b2233c",
+  "inputs_sha256": "710bf032e691fce9d6944025a5eb16e77359c39c93a9db2b74ff9aa8527275b6",
+  "script_sha256": "f5f4278ab5343bedfbab8f3fb1a983eda1eef7d5678bc3b6bb5bc05105616573",
+  "anchor_values": 1152,
+  "max_error": 0.0,
+  "files": {
+    "connectivity.csv": "4ac8d8e56d00f7d1b759fb6215dd04c61ad5e4a58278e51d4daa56fea62867c2",
+    "macro.csv": "0d238783850457d3c2f63d65cf1eb6005518d8723b25ede6c047d66cc0e9675b",
+    "paired.csv": "147443a755c07fff0d46083dbbb7efcb60dacb3450ccb78a8d0a8aed1c74d461",
+    "scores.csv": "7ac19d0a106bcc12ec7cfacae3e945035d9a35136c7546421f8d7e8634f7b1ed",
+    "subjects.csv": "da091130caf925e2183fe8c27a4a5897138be106ad78b6ad2e0bba82b97ecd11"
+  }
+}

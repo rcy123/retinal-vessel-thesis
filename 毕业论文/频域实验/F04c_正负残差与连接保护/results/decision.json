@@ -1,0 +1,14 @@
+{
+  "rule": "free_core_21",
+  "passed": false,
+  "passed_checks": 6,
+  "failed": [
+    "CHASEDB1:spatial:thin_dice",
+    "CHASEDB1:spatial:f1",
+    "STARE:M:f1",
+    "STARE:M:cl_dice",
+    "STARE:spatial:thin_dice",
+    "STARE:spatial:f1"
+  ],
+  "action": "retain_M"
+}

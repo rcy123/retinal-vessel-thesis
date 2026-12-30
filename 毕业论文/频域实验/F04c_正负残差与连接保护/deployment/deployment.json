@@ -1,0 +1,12 @@
+{
+  "device": "cuda",
+  "load_ms": 1427.2873000008985,
+  "torch": "2.9.1+cu128",
+  "changed_images": 10,
+  "changed_pixels": 11,
+  "max_metric_change": {
+    "thin_dice": 7.079106970653282e-05,
+    "f1": 2.0203448728661755e-05,
+    "cl_dice": 7.654024511050128e-05
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "posthoc": true,
+  "threshold": 0.5,
+  "choice": "free_core_21",
+  "script": "ee43c2f8da3903e13dd98d7268920099ccf1887648f808320ee5086bdaab2d60",
+  "source": "5a19eb51601689301628a2b729f1f133cfb0c45c2743d77cd9ec5fac79b2233c",
+  "evaluation": "b96c182924241bb1bb0972108011ce3a32782b2466e2f624a0b67b51d18cb0c7",
+  "inputs": {
+    "connectivity.csv": "8099d3e02cdafe5d6d84d3c399afc6a6637966de8939c961aa2087753f36f7f8",
+    "scores.csv": "09bf3aeb5ba1b9a101c259679ff353e44f4dca8aebaa1db8733915ff82bfce16"
+  },
+  "checked_scores": 624,
+  "checked_connectivity": 432,
+  "comparisons": 216,
+  "outputs": {
+    "cases.csv": "10af6226e834e6a09631e079cabfd96b4158ef6a43a5670b2177efcd04d47edf",
+    "splits.csv": "4c459ef2bdb9af84fef42114aa816bd9e1e5b51eba0a98b5ca2782a888a03040",
+    "summary.csv": "1374beb541815ebfe4956bd29f3af1afc348f61ed12b26870221ea58a8a059c7"
+  }
+}

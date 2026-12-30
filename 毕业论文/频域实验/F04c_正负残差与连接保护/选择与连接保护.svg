@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="940" viewBox="0 0 1220 940" role="img">
+<title>正负高频门控的效果与连接保护边界</title>
+<rect width="1220" height="940" fill="white"/>
+<g font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<text x="44" y="46" font-size="17" text-anchor="start" font-weight="650" fill="#47667B">F04c     /     第一标注    ·    固定阈值 0.5</text>
+<text x="44" y="95" font-size="32" text-anchor="start" font-weight="650" fill="#112F47">分频候选相对两种基线的变化</text>
+<text x="44" y="131" font-size="18" text-anchor="start" font-weight="400" fill="#47667B">候选减参照，单位为百分点。点表示配对均差，横线为按人或图自举的 95% 区间。</text>
+<text x="410" y="186" font-size="22" text-anchor="middle" font-weight="650" fill="#112F47">相对双尺度均值 M</text>
+<line x1="229.00" y1="225" x2="229.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="229.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">−0.2</text>
+<line x1="299.00" y1="225" x2="299.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="299.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">−0.1</text>
+<line x1="369.00" y1="225" x2="369.00" y2="577" stroke="#8399AA" stroke-width="1.7" stroke-linecap="round"/>
+<text x="369.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0</text>
+<line x1="439.00" y1="225" x2="439.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="439.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.1</text>
+<line x1="509.00" y1="225" x2="509.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="509.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.2</text>
+<line x1="579.00" y1="225" x2="579.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="579.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.3</text>
+<text x="44" y="249" font-size="17" text-anchor="start" font-weight="650" fill="#47667B">CHASEDB1  ·  14 人</text>
+<text x="56" y="293" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">细血管 Dice</text>
+<line x1="518.06" y1="287" x2="584.42" y2="287" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="551.392" cy="287" fill="#00796D" r="6"/>
+<text x="679" y="293" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.261</text>
+<text x="56" y="339" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">F1</text>
+<line x1="390.02" y1="333" x2="418.70" y2="333" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="404.621" cy="333" fill="#00796D" r="6"/>
+<text x="679" y="339" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.051</text>
+<text x="56" y="385" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">clDice</text>
+<line x1="378.32" y1="379" x2="450.49" y2="379" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="412.740" cy="379" fill="#00796D" r="6"/>
+<text x="679" y="385" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.062</text>
+<text x="44" y="432" font-size="17" text-anchor="start" font-weight="650" fill="#47667B">STARE  ·  20 图</text>
+<text x="56" y="476" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">细血管 Dice</text>
+<line x1="387.31" y1="470" x2="446.52" y2="470" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="415.522" cy="470" fill="#00796D" r="6"/>
+<text x="679" y="476" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.066</text>
+<text x="56" y="522" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">F1</text>
+<line x1="321.80" y1="516" x2="361.38" y2="516" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="341.094" cy="516" fill="#B34826" r="6"/>
+<text x="679" y="522" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.040</text>
+<text x="56" y="568" font-size="18" text-anchor="start" font-weight="400" fill="#112F47">clDice</text>
+<line x1="258.48" y1="562" x2="349.67" y2="562" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="303.763" cy="562" fill="#B34826" r="6"/>
+<text x="679" y="568" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.093</text>
+<text x="905" y="186" font-size="22" text-anchor="middle" font-weight="650" fill="#112F47">相对同规则空间融合</text>
+<line x1="724.00" y1="225" x2="724.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="724.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">−0.2</text>
+<line x1="794.00" y1="225" x2="794.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="794.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">−0.1</text>
+<line x1="864.00" y1="225" x2="864.00" y2="577" stroke="#8399AA" stroke-width="1.7" stroke-linecap="round"/>
+<text x="864.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0</text>
+<line x1="934.00" y1="225" x2="934.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="934.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.1</text>
+<line x1="1004.00" y1="225" x2="1004.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="1004.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.2</text>
+<line x1="1074.00" y1="225" x2="1074.00" y2="577" stroke="#E0E8ED" stroke-width="1" stroke-linecap="round"/>
+<text x="1074.0" y="217" font-size="15" text-anchor="middle" font-weight="400" fill="#47667B">0.3</text>
+<line x1="727.11" y1="287" x2="795.35" y2="287" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="763.624" cy="287" fill="#B34826" r="6"/>
+<text x="1174" y="293" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.143</text>
+<line x1="803.13" y1="333" x2="838.05" y2="333" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="819.814" cy="333" fill="#B34826" r="6"/>
+<text x="1174" y="339" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.063</text>
+<line x1="833.97" y1="379" x2="908.95" y2="379" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="870.056" cy="379" fill="#00796D" r="6"/>
+<text x="1174" y="385" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.009</text>
+<line x1="803.67" y1="470" x2="839.59" y2="470" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="822.983" cy="470" fill="#B34826" r="6"/>
+<text x="1174" y="476" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.059</text>
+<line x1="835.80" y1="516" x2="873.69" y2="516" stroke="#B34826" stroke-width="3" stroke-linecap="round"/>
+<circle cx="854.567" cy="516" fill="#B34826" r="6"/>
+<text x="1174" y="522" font-size="17" text-anchor="end" font-weight="650" fill="#B34826">−0.013</text>
+<line x1="860.25" y1="562" x2="912.00" y2="562" stroke="#00796D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="886.273" cy="562" fill="#00796D" r="6"/>
+<text x="1174" y="568" font-size="17" text-anchor="end" font-weight="650" fill="#00796D">+0.032</text>
+<line x1="44.00" y1="408" x2="1174.00" y2="408" stroke="#D8E1E7" stroke-width="1" stroke-linecap="round"/>
+<line x1="44.00" y1="611" x2="1174.00" y2="611" stroke="#D8E1E7" stroke-width="1" stroke-linecap="round"/>
+<text x="44" y="656" font-size="24" text-anchor="start" font-weight="650" fill="#112F47">连接保护只约束删点造成的断裂</text>
+<text x="44" y="692" font-size="17" text-anchor="start" font-weight="400" fill="#47667B">下图为增删各半的机制对照。固定新增位置，再逐个检查删除点的八邻域。</text>
+<rect x="72" y="721" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="72" y="758" width="34" height="34" rx="3" fill="#00796D"/>
+<rect x="72" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="109" y="721" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="109" y="758" width="34" height="34" rx="3" fill="#B34826"/>
+<rect x="109" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="146" y="721" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="146" y="758" width="34" height="34" rx="3" fill="#00796D"/>
+<rect x="146" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<text x="125" y="863" font-size="16" text-anchor="middle" font-weight="650" fill="#112F47">中点删去会断开</text>
+<rect x="308" y="721" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="308" y="758" width="34" height="34" rx="3" fill="#00796D"/>
+<rect x="308" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="345" y="721" width="34" height="34" rx="3" fill="#00796D"/>
+<rect x="345" y="758" width="34" height="34" rx="3" fill="#B34826"/>
+<rect x="345" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="382" y="721" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<rect x="382" y="758" width="34" height="34" rx="3" fill="#00796D"/>
+<rect x="382" y="795" width="34" height="34" rx="3" fill="#E8EEF2"/>
+<text x="361" y="863" font-size="16" text-anchor="middle" font-weight="650" fill="#112F47">可经上方绕行</text>
+<text x="526" y="739" font-size="18" text-anchor="start" font-weight="650" fill="#47667B">因删除而分裂的预测分量数</text>
+<text x="526" y="789" font-size="18" text-anchor="start" font-weight="650" fill="#112F47">CHASEDB1</text>
+<text x="725" y="789" font-size="24" text-anchor="start" font-weight="650" fill="#00796D">28  →  0</text>
+<text x="912" y="789" font-size="17" text-anchor="start" font-weight="400" fill="#47667B">涉及 19 / 28 张图</text>
+<text x="526" y="837" font-size="18" text-anchor="start" font-weight="650" fill="#112F47">STARE</text>
+<text x="725" y="837" font-size="24" text-anchor="start" font-weight="650" fill="#00796D">25  →  0</text>
+<text x="912" y="837" font-size="17" text-anchor="start" font-weight="400" fill="#47667B">涉及 14 / 20 张图</text>
+<text x="44" y="910" font-size="17" text-anchor="start" font-weight="400" fill="#47667B">主候选把删除比例降至四分之一并将骨架点排在最后。两个目标域中，连接检查没有再拦下任何删除。</text>
+</g></svg>

@@ -1,0 +1,190 @@
+{
+  "reference": "F04c / M = (A+B)/2, threshold 0.5",
+  "code_sha256": "d63176bd971d85998f9e277e1b3f734a4085c6a4c68d26a92cddb9f718aec91a",
+  "scores_sha256": "09bf3aeb5ba1b9a101c259679ff353e44f4dca8aebaa1db8733915ff82bfce16",
+  "upstream_sha256": {
+    "路线复核_20261228/main_image.csv": "b0852521f41b960b2e3eb77a614a3d63973d11b88e22352977c965134271f70b",
+    "路线复核_20261228/main_macro.csv": "2474725434bc35a0521769243d373b9b2e5366b443b02372bbd27ce239a0162d",
+    "路线复核_20261228/area_image.csv": "644a13c3cd58b0b4dc1c46b2303b105877fb5ace953315c72cbee0b25f077b20",
+    "路线复核_20261228/area_macro.csv": "af94a7f2717f247c295d9283ac0f0177cec89db1bf84594159f70a9e42795dcb",
+    "路线复核_20261228/generic_image.csv": "9041fa29e0dee7cbe8394f61fa1380af937c5ad82cb91e975fb909d90b94d459",
+    "路线复核_20261228/generic_macro.csv": "c6f0b5ac16980949b2f9429d528ebca0360058f894a7dbe2d60433eeaeac32ac",
+    "路线复核_20261228/controls_image.csv": "ff2c2c6980a17d1f7127d9556b0cbaa9b0d68529cb4e9848cc479ea26009dd91",
+    "路线复核_20261228/controls_macro.csv": "d8f40ec6365d31baf18108c822a212954a21f794c9536f11915bf31cf0927bf8",
+    "频域实验/F03_物理频率标定/results/CHASEDB1_views/scores.csv": "c84db9648da7c1440207c5d81b50c6b8aed50b93bb806abfb9b07e6cef318f44",
+    "频域实验/F03_物理频率标定/results/STARE_views/scores.csv": "a998d48c7a9a9da3e59ed7ad7fcfd4ed1b5892c8d4ee482abe7942f0adc25ae8",
+    "频域实验/F03_物理频率标定/results/views_macro.csv": "90ee96b8eb64f88df03da6822c22f8efad667e2cc6000e2ab66d87ee3c30bd5a",
+    "频域实验/F03_物理频率标定/results/CHASEDB1_bands/scores.csv": "f4a1aebc69f240a9db350580bc08cd405349e14326915a55a320f766cd9b124b",
+    "频域实验/F03_物理频率标定/results/STARE_bands/scores.csv": "0445d0c83042d9cb20e30a0cd00b8b089a794415188d728402f141d1bbdd605e",
+    "频域实验/F03_物理频率标定/results/bands_macro.csv": "f828811965540cc86161c68ffaa25904369183b0df22aa2d4e8daa01386f4a91",
+    "频域实验/F04_自适应频域融合/results/scores.csv": "436245f150458540df233b363a42257e68a3d638e6ec33ee7d2e1ebc99c5e765",
+    "频域实验/F04_自适应频域融合/results/macro.csv": "4f5f0c32c4eaca920c71c061b9f669e6f06622ea1dcbdb43d4d7f591751ac71d",
+    "频域实验/F04b2_高频选择性保留/results/scores.csv": "e3dd4e86bca318cfddbde94e8bf6a611aada821085968af7e2b29b1a622e466d",
+    "频域实验/F04b2_高频选择性保留/posthoc/scores.csv": "655c93c84b1890e9dc957d819be7857f2fa38b1dc863c54fc6c15d90f5572ddf"
+  },
+  "by_table": {
+    "main": {
+      "methods": 15,
+      "readers": [
+        1
+      ],
+      "M_alias": "P2mix",
+      "image_metric_checks": 240,
+      "max_M_error": 0.0,
+      "macro_checks": 150,
+      "max_macro_error": 4.440892098500626e-16
+    },
+    "area": {
+      "methods": 23,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "P2mean",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 460,
+      "max_macro_error": 4.440892098500626e-16
+    },
+    "generic": {
+      "methods": 18,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "P2mix",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 360,
+      "max_macro_error": 4.440892098500626e-16
+    },
+    "controls": {
+      "methods": 30,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "P2mix",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 600,
+      "max_macro_error": 4.440892098500626e-16
+    },
+    "F03_views": {
+      "methods": 14,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "angular",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 280,
+      "max_macro_error": 0.0
+    },
+    "F03_bands": {
+      "methods": 8,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "angular",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 160,
+      "max_macro_error": 0.0
+    },
+    "F04": {
+      "methods": 14,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "M",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 280,
+      "max_macro_error": 0.0
+    },
+    "F04b2": {
+      "methods": 7,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": "M",
+      "image_metric_checks": 480,
+      "max_M_error": 0.0,
+      "macro_checks": 0,
+      "max_macro_error": null
+    },
+    "F04b2_posthoc": {
+      "methods": 4,
+      "readers": [
+        1,
+        2
+      ],
+      "M_alias": null,
+      "image_metric_checks": 0,
+      "max_M_error": null,
+      "macro_checks": 0,
+      "max_macro_error": null
+    }
+  },
+  "comparison": "archived arm minus F04c M, same image IDs, subjects, reader and original-grid evaluation",
+  "groups": "CHASEDB1: mean over two eyes, then 14 subjects. STARE: 20 images. Readers separate.",
+  "rule": "For a given method and reader, all six means across both domains (F1, clDice, thin Dice) must be >= M within tolerance and at least one strictly greater. No equivalence or significance test.",
+  "tolerance": 1e-12,
+  "differences": "d_* columns are absolute differences in [0,1] metric units; no rounding for decisions.",
+  "caveats": [
+    "Exploratory, post-hoc historical comparison. No parameter fitting or model selection. A lack of dominance does not establish optimality, equivalence, or external validity.",
+    "Entries repeat across tables. The same identifier can change meaning. No independent replication.",
+    "The original main table has reader 1 only. Target-specificity matched rows and equal-area modes are excluded. Some retained fixed-mode rows are binary masks from area rules or 0.60 thresholds.",
+    "The domain_area rule uses the whole evaluation cohort. image_area rules adapt per image. R1 uses calibration.",
+    "Methods differ in model, training, view scales, window counts and runtime. Not compute-matched.",
+    "M2mean/M2self in area use the finer view with k-prime=1; main M2mix uses the residual scale input.",
+    "F04b2_posthoc ranks half of each class of foreground changes. M was measured in F04b2, not duplicated there.",
+    "The <=3k derived layer and skeleton precision are reported separately; neither defines dominance."
+  ],
+  "table_sha256": "260a46067accdfe9ded0ccf696ab4d0058d9c1e18a3f1f9ae1d18396b9dccf13",
+  "rows": 506,
+  "common_dominators": {
+    "1": [],
+    "2": []
+  },
+  "domain_dominators": {
+    "1": {
+      "CHASEDB1": [
+        "F04b2_posthoc/line_rank"
+      ],
+      "STARE": [
+        "area/M2t60",
+        "area/P2pool",
+        "area/P2t60",
+        "controls/M2mixR1",
+        "controls/P2mixR1"
+      ]
+    },
+    "2": {
+      "CHASEDB1": [],
+      "STARE": [
+        "area/M2mean",
+        "generic/M2mixOne",
+        "controls/M2mixOne",
+        "controls/P2freq",
+        "controls/P2freqEqual",
+        "F03_bands/cal",
+        "F03_bands/px2",
+        "F03_bands/px3",
+        "F03_bands/sigma08",
+        "F03_bands/sigma12",
+        "F03_bands/swap",
+        "F04/cal",
+        "F04/split",
+        "F04b2/uniform",
+        "F04b2_posthoc/center_rank",
+        "F04b2_posthoc/line_rank"
+      ]
+    }
+  }
+}
